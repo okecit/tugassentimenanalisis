@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Sentimen Brand</title>
+<style>
+:root{
+  /* Rencana: bidang abu muda, kartu putih, huruf sistem; tab brand di atas, filter satu baris, grid kartu seperti acuan. */
+  color-scheme: light;
+  --bg:#f4f6f8; --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --border:rgba(11,11,11,.10); --soft:#eef2f6; --accent:#12263a; --accent-ink:#ffffff;
+  --pos:#257de0; --neg:#ec4647; --neu:#a6adb5; --bar:#6b7f95; --pos-t:#1b64be; --neg-t:#c4302f;
+  --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#008a17;
+  --warn-bg:#fff4dc; --warn-ink:#6b4a00;
+  --shadow:0 1px 2px rgba(11,11,11,.06),0 4px 14px rgba(11,11,11,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+    --border:rgba(255,255,255,.10); --soft:#232323; --accent:#efefef; --accent-ink:#191919;
+    --pos:#338ced; --neg:#eb6263; --neu:#6f757c; --bar:#7f93a8; --pos-t:#6aabf1; --neg-t:#eb6263;
+    --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23;
+    --warn-bg:#3a2f14; --warn-ink:#f2d58a; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+  --border:rgba(255,255,255,.10); --soft:#232323; --accent:#efefef; --accent-ink:#191919;
+  --pos:#338ced; --neg:#eb6263; --neu:#6f757c; --bar:#7f93a8; --pos-t:#6aabf1; --neg-t:#eb6263;
+  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23;
+  --warn-bg:#3a2f14; --warn-ink:#f2d58a; --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:22px;margin:0;font-weight:700;text-wrap:balance}
+.sub{color:var(--ink2);margin:2px 0 0}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px}
+.tab{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+button,select,input{font:inherit}
+:focus-visible{outline:2px solid var(--pos);outline-offset:2px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.filters label{color:var(--ink2);display:flex;gap:6px;align-items:center}
+select,.btn{padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover,select:hover{background:var(--soft)}
+.sp{flex:1}
+.banner{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 14px;margin:6px 0 12px}
+.banner.info{background:var(--soft);color:var(--ink)}
+.grid{grid-auto-flow:dense;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{background:var(--surface);border-radius:10px;box-shadow:var(--shadow);border:1px solid var(--border);padding:14px 16px;min-width:0;position:relative}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media(max-width:900px){.s4,.s5,.s6,.s7,.s8{grid-column:span 12}.s3{grid-column:span 6}}
+@media(max-width:480px){.s3{grid-column:span 12}}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.ct{font-weight:600}
+.cs{color:var(--ink2);font-size:12px}
+.tg{font-size:12px;padding:3px 9px}
+.kpi .lab{color:var(--ink2)}
+.kpi .val{font-size:34px;font-weight:700;line-height:1.1;margin:6px 0 4px}
+.kpi .dl{font-size:12px;color:var(--ink2)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--ink2);font-size:12px;margin:2px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.key{width:14px;height:0;border-top:2px solid;display:inline-block}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink2);font-size:11px;font-family:inherit}
+.tip{position:fixed;z-index:50;background:var(--surface);color:var(--ink);border:1px solid var(--border);box-shadow:0 6px 24px rgba(0,0,0,.18);padding:8px 10px;border-radius:8px;font-size:12px;pointer-events:none;max-width:260px}
+.tip b{font-size:13px}
+.tip .r{display:flex;gap:6px;align-items:center;margin-top:3px}
+.pop{position:absolute;background:var(--surface);border:1px solid var(--border);box-shadow:0 6px 24px rgba(0,0,0,.14);border-radius:10px;padding:12px 14px;width:min(250px,72%);font-size:13px;z-index:5}
+.pop h4{margin:0 0 4px;font-size:14px}
+.pop ul{margin:6px 0 0;padding-left:18px}.pop li{margin:3px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;color:var(--ink2);font-weight:600;border-bottom:1px solid var(--grid);padding:6px}
+.tbl td{padding:6px;border-bottom:1px solid var(--grid);vertical-align:top}
+.tblwrap{overflow-x:auto}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border);white-space:nowrap}
+.cloud{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;align-items:center;padding:10px 4px;min-height:200px}
+.cloud span{font-weight:600;line-height:1.1;cursor:default}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.bc{text-align:left;cursor:pointer;color:inherit;font:inherit;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
+.bc:hover{background:var(--soft)}
+.bc .nm{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center}
+.bc .ct2{color:var(--ink2);font-size:12px}
+.bc .big{font-size:30px;font-weight:700;margin:8px 0 2px}
+.empty{padding:28px 8px;text-align:center;color:var(--ink2)}
+.seg{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:2px;margin:8px 0}
+.seg i{display:block;height:100%}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qa li{margin:8px 0;padding:8px;border:1px solid var(--grid);border-radius:8px;list-style:none}
+ul.qa{padding:0;margin:8px 0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 20px}
+.meta dt{color:var(--ink2);font-size:12px}.meta dd{margin:0 0 6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:10px;z-index:60;max-width:90vw}
+@media (prefers-reduced-motion:no-preference){.card{transition:opacity .15s}}
+
+ul.watch{list-style:none;margin:0;padding:0}
+ul.watch li{padding:8px 0;border-bottom:1px solid var(--grid)}ul.watch li:last-child{border-bottom:0}
+.wb{height:6px;border-radius:99px;background:var(--soft);margin:6px 0 4px;overflow:hidden}.wb i{display:block;height:100%;border-radius:99px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px}.dcol{background:var(--soft);border-radius:8px;padding:10px 12px}
+.big2{font-size:30px;font-weight:700;line-height:1.1;margin:4px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 18px;margin-top:10px}
+.fact{background:var(--soft);border-radius:8px;padding:8px 12px}.fv{font-weight:600}
+
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<script>
+/* ===== Logika data: brand, kamus sentimen, data contoh, agregasi ===== */
+var BRANDS = [
+  { id: 'aqua', name: 'Aqua', cat: 'Air minum kemasan', color: 'var(--c1)', alias: [], kw: ['aqua'],
+    prod: ['air aqua', 'galon aqua', 'botol aqua', 'aqua 600ml'], tags: ['#aqua', '#airminum', '#galon'], w: [0.26, 0.28, 0.16, 0.12, 0.18], bias: [0.50, 0.18], plat: [0.5, 0.2, 0.3] },
+  { id: 'le-minerale', name: 'Le Minerale', cat: 'Air minum kemasan', color: 'var(--c2)', alias: ['leminerale', 'le mineral'], kw: ['le minerale', 'leminerale', 'le mineral'],
+    prod: ['le minerale', 'galon le minerale', 'air le minerale'], tags: ['#leminerale', '#airminum', '#hidrasi'], w: [0.28, 0.30, 0.14, 0.14, 0.14], bias: [0.48, 0.20], plat: [0.45, 0.2, 0.35] },
+  { id: 'indomie', name: 'Indomie', cat: 'Mi instan', color: 'var(--c3)', alias: [], kw: ['indomie'],
+    prod: ['indomie goreng', 'indomie soto', 'indomie kuah', 'indomie ayam bawang'], tags: ['#indomie', '#miinstan', '#anakkos'], w: [0.22, 0.38, 0.08, 0.14, 0.18], bias: [0.62, 0.12], plat: [0.45, 0.15, 0.4] },
+  { id: 'mie-sedaap', name: 'Mie Sedaap', cat: 'Mi instan', color: 'var(--c4)', alias: ['mie sedap', 'miesedap'], kw: ['mie sedaap', 'mie sedap', 'misedaap'],
+    prod: ['mie sedaap goreng', 'mie sedaap soto', 'mie sedaap kari'], tags: ['#miesedaap', '#miinstan', '#kulinerrumahan'], w: [0.24, 0.36, 0.08, 0.16, 0.16], bias: [0.50, 0.20], plat: [0.45, 0.15, 0.4] },
+  { id: 'antam', name: 'Antam', cat: 'Emas dan logam mulia', color: 'var(--c5)', alias: ['logam mulia antam'], kw: ['antam', 'logam mulia'],
+    prod: ['emas antam', 'logam mulia antam', 'antam 5 gram', 'butik antam'], tags: ['#antam', '#emas', '#investasiemas'], w: [0.44, 0.20, 0.20, 0.04, 0.12], bias: [0.40, 0.30], plat: [0.55, 0.3, 0.15] },
+  { id: 'kopi-tuku', name: 'Kopi Tuku', cat: 'Kopi', color: 'var(--c6)', alias: ['tuku'], kw: ['kopi tuku', 'tuku coffee'],
+    prod: ['kopi tuku', 'es kopi susu tuku', 'kopi susu tuku', 'tuku cipete'], tags: ['#kopituku', '#kopisusu', '#ngopi'], w: [0.20, 0.34, 0.18, 0.16, 0.12], bias: [0.58, 0.20], plat: [0.45, 0.15, 0.4] }
+];
+var TOPICS = [
+  { name: 'Harga', re: /\b(?:harga|mahal|murah|kemahalan|diskon|hemat|borong|worth|ongkir|bayar|overprice)/ },
+  { name: 'Kualitas dan rasa', re: /\b(?:kualitas|rasa|enak|gurih|segar|seger|pahit|hambar|nikmat|lezat|juara|jelek|bau|basi|asli|palsu|original|keaslian)/ },
+  { name: 'Layanan', re: /\b(?:layanan|pelayanan|pengiriman|kurir|antri|antre|lambat|cepat|ramah|kasir|barista|cabang|butik|outlet|komplain|buka jam)/ },
+  { name: 'Promo dan iklan', re: /\b(?:promo|iklan|jingle|kampanye|viral|endorse|influencer|giveaway|bonus)/ },
+  { name: 'Kemasan', re: /\b(?:kemasan|botol|bungkus|gelas|bocor|plastik|sampah|desain|galon|label|sertifikat)/ }
+];
+BRANDS.forEach(function (b) {
+  b.re = new RegExp(b.kw.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'i');
+});
+var BRAND_KEYS = {};
+function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+BRANDS.forEach(function (b) { [b.id, b.name].concat(b.alias).forEach(function (k) { BRAND_KEYS[norm(k)] = b.id; }); });
+function detectBrand(text) { for (var i = 0; i < BRANDS.length; i++) if (BRANDS[i].re.test(text)) return BRANDS[i].id; return null; }
+function brandById(id) { for (var i = 0; i < BRANDS.length; i++) if (BRANDS[i].id === id) return BRANDS[i]; return null; }
+/* ===== Profil per brand: topik, varian, isu pantauan, susunan halaman, templat data contoh ===== */
+function T(name, re) { return { name: name, re: re }; }
+var PROFILES = {
+  'aqua': {
+    rival: 'le-minerale', hero: 'Aqua di antara air minum kemasan',
+    q: 'Apakah Aqua masih dipilih dibanding Le Minerale, dan isu apa yang paling mengganggu: galon, plastik, atau stok?',
+    topics: [T('Rasa dan kesegaran', /\b(?:rasa|segar|seger|tawar|bersih|jernih|bau|kaporit|endapan|jernih)/), T('Harga dan stok', /\b(?:harga|mahal|murah|langka|kosong|stok|habis|promo|hemat|naik)/),
+      T('Galon dan isi ulang', /\b(?:galon|isi ulang|depot|segel|tutup galon|antar|kurir air)/), T('Plastik dan lingkungan', /\b(?:plastik|sampah|daur ulang|mikroplastik|bpa|lingkungan|botol bekas)/), T('Kemasan botol', /\b(?:botol|label|bocor|600|1500|gelas|cup|desain)/)],
+    groupsTitle: 'Sentimen per ukuran kemasan', groupsSub: 'Pembeda utama air minum adalah ukuran dan bentuk kemasan.',
+    groups: [T('Botol 600 ml', /\b600|botol kecil/), T('Botol 1,5 L', /\b1[,.]?5 ?(?:l|liter)|\b1500/), T('Galon 19 L', /\bgalon/), T('Gelas atau cup', /\bgelas|\bcup/)],
+    watchTitle: 'Isu pantauan Aqua', watch: [T('BPA dan mikroplastik', /\b(?:bpa|mikroplastik)/), T('Segel atau galon bocor', /\b(?:bocor|segel)/), T('Stok kosong atau langka', /\b(?:kosong|langka|habis|kehabisan)/), T('Harga naik', /\b(?:naik|mahal|kemahalan)/)],
+    layout: ['duel', 'topic', 'variant', 'watch', 'trend', 'plat', 'top', 'voc', 'cloud', 'qa', 'notes'],
+    prod: ['botol aqua 600 ml', 'aqua 1,5 liter', 'galon aqua', 'aqua gelas'],
+    w: [0.22, 0.2, 0.26, 0.14, 0.18],
+    tpl: [
+      { p: ['{p} rasanya segar dan bersih, suka', '{p} jernih, mantap buat harian'], n: ['{p} kok bau kaporit ya, kecewa', 'rasa {p} hambar akhir-akhir ini'], u: ['baru coba {p}, nanti aku kabari rasanya', '{p} tersedia di warung depan'] },
+      { p: ['harga {p} masih murah dan hemat', 'promo {p} lumayan, borong ah'], n: ['{p} langka, stok kosong terus, kecewa', 'harga {p} naik lagi, kemahalan'], u: ['harga {p} terbaru berapa ya?', 'ada stok {p} di minimarket dekat sini?'] },
+      { p: ['galon {p} segelnya rapi, aman dan bersih', 'kurir isi ulang {p} cepat, makasih'], n: ['segel {p} bocor, rugi dan kecewa', 'galon {p} telat diantar, ribet'], u: ['isi ulang {p} buka jam berapa?', 'galon {p} baru beda tutupnya ya?'] },
+      { p: ['senang {p} mulai pakai kemasan daur ulang, bagus', 'program daur ulang {p} keren'], n: ['sampah plastik {p} numpuk, kecewa', 'ada isu mikroplastik di {p}, bikin ragu dan kecewa'], u: ['apa benar {p} bebas bpa?', 'kapan {p} ganti ke plastik daur ulang?'] },
+      { p: ['desain label {p} yang baru bagus', 'tutup {p} rapat dan aman'], n: ['botol {p} bocor di tas, kecewa', 'label {p} gampang lepas, jelek'], u: ['label {p} ganti ya?', 'kemasan {p} baru kok beda?'] }]
+  },
+  'le-minerale': {
+    rival: 'aqua', hero: 'Le Minerale dan klaim mineralnya',
+    q: 'Apakah klaim mineral dan iklannya mengangkat percakapan, dan bagaimana posisinya di depan Aqua?',
+    topics: [T('Rasa dan mineral', /\b(?:rasa|mineral|segar|seger|manis|tawar|ph|elektrolit|sehat|kandungan)/), T('Harga dan promo', /\b(?:harga|mahal|murah|promo|diskon|hemat|naik|borong)/),
+      T('Galon dan distribusi', /\b(?:galon|distribusi|kurir|depot|agen|stok|kosong|toko|warung)/), T('Iklan dan kampanye', /\b(?:iklan|jingle|slogan|kampanye|endorse|viral|influencer)/), T('Kemasan dan lingkungan', /\b(?:kemasan|botol|plastik|sampah|bocor|label|desain)/)],
+    groupsTitle: 'Sentimen per ukuran kemasan', groupsSub: 'Ukuran yang paling sering disebut dalam percakapan.',
+    groups: [T('Botol 600 ml', /\b600|botol kecil/), T('Botol 1,5 L', /\b1[,.]?5 ?(?:l|liter)|\b1500/), T('Galon', /\bgalon/), T('Gelas atau cup', /\bgelas|\bcup/)],
+    watchTitle: 'Isu pantauan Le Minerale', watch: [T('Klaim mineral dan kesehatan', /\b(?:mineral|sehat|elektrolit|ph)/), T('Dibanding Aqua', /\b(?:aqua|banding|lebih enak dari|kalah)/), T('Iklan dan jingle', /\b(?:iklan|jingle|slogan)/), T('Distribusi galon', /\b(?:galon|agen|stok|kosong)/)],
+    layout: ['hero2', 'watch', 'duel', 'topic', 'top', 'trend', 'variant', 'plat', 'cloud', 'voc', 'qa', 'notes'],
+    prod: ['le minerale 600 ml', 'le minerale 1,5 liter', 'galon le minerale', 'le minerale gelas'],
+    w: [0.26, 0.2, 0.18, 0.2, 0.16],
+    tpl: [
+      { p: ['{p} rasanya segar, mineralnya terasa, suka', '{p} manis di lidah, mantap'], n: ['{p} rasanya hambar, kecewa', 'kandungan mineral {p} kok biasa aja, kecewa'], u: ['apa bedanya {p} dengan air biasa?', 'mineral di {p} berapa ya?'] },
+      { p: ['harga {p} murah, hemat buat harian', 'promo {p} bagus, borong'], n: ['harga {p} naik, kemahalan', '{p} jadi mahal, males beli'], u: ['harga {p} di minimarket berapa?', 'ada promo {p} bulan ini?'] },
+      { p: ['agen {p} ramah, galon cepat sampai', 'galon {p} selalu ada, puas'], n: ['stok galon {p} kosong terus, kecewa', 'distribusi {p} lambat, ribet'], u: ['agen {p} di daerah sini siapa ya?', 'galon {p} bisa diantar?'] },
+      { p: ['iklan {p} keren, jingle-nya nempel', 'kampanye {p} seru, suka'], n: ['iklan {p} lebay, bikin males', 'klaim iklan {p} bohong, kecewa'], u: ['iklan {p} baru dibintangi siapa?', 'ada kampanye {p} baru?'] },
+      { p: ['kemasan {p} bersih dan rapi', 'desain botol {p} bagus'], n: ['botol {p} bocor, rugi', 'sampah plastik {p} numpuk, kecewa'], u: ['label {p} ganti ya?', 'kemasan {p} baru kok beda?'] }]
+  },
+  'indomie': {
+    rival: 'mie-sedaap', hero: 'Indomie, mi instan yang paling sering dibahas',
+    q: 'Varian mana yang paling disukai, dan apakah harga atau isu keamanan pangan menggeser sentimen?',
+    topics: [T('Rasa dan bumbu', /\b(?:rasa|bumbu|gurih|pedas|enak|nagih|hambar|micin|asin|kecap)/), T('Harga dan porsi', /\b(?:harga|mahal|murah|porsi|isi|dikit|naik|hemat|borong)/),
+      T('Varian baru', /\b(?:varian|rilis|limited|edisi|coba|baru)/), T('Cara masak dan topping', /\b(?:masak|telur|cabai|rawit|sawi|keju|topping|rebus|kuah|tambah)/), T('Kemasan dan ketersediaan', /\b(?:bungkus|kemasan|remuk|stok|warung|minimarket|kosong|habis)/)],
+    groupsTitle: 'Sentimen per varian rasa', groupsSub: 'Varian yang disebut dalam komentar.',
+    groups: [T('Mi goreng', /\bgoreng/), T('Soto', /\bsoto/), T('Kari ayam', /\bkari/), T('Ayam bawang', /\bayam bawang/), T('Kuah lainnya', /\bkuah|\brebus/)],
+    watchTitle: 'Isu pantauan Indomie', watch: [T('Keamanan pangan', /\b(?:etilen|bpom|ditarik|recall|bahaya|pengawet|msg|micin|kolesterol|natrium)/), T('Harga naik', /\b(?:naik|mahal|kemahalan)/), T('Porsi dikurangi', /\b(?:dikit|berkurang|susut|porsi)/), T('Dibanding Mie Sedaap', /\b(?:sedaap|sedap|banding)/)],
+    groups2Title: 'Kapan Indomie dibicarakan', groups2Sub: 'Momen yang disebut dalam komentar.',
+    groups2: [T('Malam hari', /\b(?:malam|tengah malam|begadang|lembur)/), T('Anak kos dan tanggal tua', /\b(?:anak kos|kos|tanggal tua|akhir bulan|hemat)/), T('Hujan dan dingin', /\b(?:hujan|dingin)/), T('Sahur atau pagi', /\b(?:sahur|pagi|sarapan)/)],
+    layout: ['variant', 'moment', 'topic', 'watch', 'trend', 'duel', 'top', 'plat', 'cloud', 'voc', 'qa', 'notes'],
+    prod: ['indomie goreng', 'indomie soto', 'indomie kari ayam', 'indomie ayam bawang', 'indomie kuah'],
+    w: [0.3, 0.2, 0.14, 0.2, 0.16],
+    tpl: [
+      { p: ['{p} bumbunya gurih, nagih banget', 'enak banget {p}, juara'], n: ['{p} kali ini hambar, kecewa', 'bumbu {p} kebanyakan micin, jelek'], u: ['{p} paling cocok dimakan pakai apa?', 'bumbu {p} bisa dipisah?'] },
+      { p: ['harga {p} masih murah, hemat buat anak kos', 'borong {p} pas promo, worth it'], n: ['harga {p} naik, porsinya dikit, kecewa', '{p} makin mahal, males beli'], u: ['harga {p} terbaru berapa?', '{p} isi dus berapa bungkus?'] },
+      { p: ['varian baru {p} mantap, suka', 'edisi baru {p} seru, nagih'], n: ['varian baru {p} zonk, kecewa', 'edisi limited {p} jelek, nyesel'], u: ['varian baru {p} sudah rilis belum?', 'kapan edisi baru {p} muncul?'] },
+      { p: ['{p} ditambah telur dan cabai, enak banget', 'topping keju di {p} juara'], n: ['masak {p} lembek, gagal, kecewa', '{p} kuahnya kebanyakan, hambar'], u: ['masak {p} pakai berapa air ya?', 'topping apa yang cocok buat {p}?'] },
+      { p: ['bungkus {p} rapi, stok selalu ada di warung', '{p} gampang ditemukan, puas'], n: ['bungkus {p} remuk, kecewa', 'stok {p} kosong di minimarket, parah'], u: ['{p} ada di minimarket dekat sini?', 'kemasan {p} baru ya?'] }]
+  },
+  'mie-sedaap': {
+    rival: 'indomie', hero: 'Mie Sedaap dan posisinya di depan Indomie',
+    q: 'Apakah Mie Sedaap unggul di rasa dan varian baru, dan apa yang membuat orang kembali ke Indomie?',
+    topics: [T('Rasa dan bumbu', /\b(?:rasa|bumbu|gurih|pedas|enak|nagih|hambar|asin|kari)/), T('Tekstur mi', /\b(?:kenyal|lembek|keras|tekstur|lengket|mengembang|al dente)/),
+      T('Varian dan inovasi', /\b(?:varian|rilis|limited|edisi|korean|inovasi|baru)/), T('Harga dan promo', /\b(?:harga|mahal|murah|promo|diskon|hemat|naik|borong)/), T('Kemasan dan ketersediaan', /\b(?:bungkus|kemasan|remuk|stok|warung|minimarket|kosong|habis)/)],
+    groupsTitle: 'Sentimen per varian rasa', groupsSub: 'Varian yang disebut dalam komentar.',
+    groups: [T('Goreng', /\bgoreng/), T('Soto', /\bsoto/), T('Kari spesial', /\bkari/), T('Korean spicy', /\bkorean|\bkorea/)],
+    watchTitle: 'Isu pantauan Mie Sedaap', watch: [T('Tekstur lembek', /\b(?:lembek|lengket)/), T('Dibanding Indomie', /\b(?:indomie|banding|lebih enak dari|kalah)/), T('Varian baru', /\b(?:varian|rilis|limited|korean|edisi)/), T('Harga naik', /\b(?:naik|mahal|kemahalan)/)],
+    groups2Title: 'Alasan memilih atau pindah', groups2Sub: 'Kata yang menandai pilihan konsumen.',
+    groups2: [T('Pilih Mie Sedaap', /\b(?:lebih enak|pilih|favorit|langganan|ganti ke)/), T('Balik ke Indomie', /\b(?:balik|kembali ke indomie|lebih suka indomie)/), T('Mencoba varian baru', /\b(?:coba|nyobain|baru)/)],
+    layout: ['hero2', 'duel', 'watch', 'moment', 'variant', 'topic', 'trend', 'top', 'plat', 'cloud', 'voc', 'qa', 'notes'],
+    prod: ['mie sedaap goreng', 'mie sedaap soto', 'mie sedaap kari spesial', 'mie sedaap korean spicy'],
+    w: [0.28, 0.2, 0.18, 0.18, 0.16],
+    tpl: [
+      { p: ['{p} bumbunya gurih, enak banget', '{p} nagih, juara'], n: ['{p} bumbunya hambar, kecewa', 'rasa {p} biasa aja, jelek'], u: ['{p} pedasnya level berapa?', 'bumbu {p} cocok dikasih apa?'] },
+      { p: ['tekstur {p} kenyal, puas', 'mantap, {p} nggak lembek'], n: ['{p} lembek, kecewa', 'mi {p} lengket dan keras, jelek'], u: ['masak {p} berapa menit biar kenyal?', 'tekstur {p} baru beda ya?'] },
+      { p: ['varian baru {p} seru, suka', 'korean {p} pedasnya mantap'], n: ['varian baru {p} zonk, kecewa', 'edisi baru {p} jelek, nyesel'], u: ['varian baru {p} sudah rilis?', 'kapan {p} edisi baru muncul?'] },
+      { p: ['harga {p} murah, hemat', 'promo {p} lumayan, borong'], n: ['harga {p} naik, kemahalan', '{p} makin mahal, males beli'], u: ['harga {p} berapa sekarang?', 'ada promo {p} bulan ini?'] },
+      { p: ['bungkus {p} rapi, stok ada terus', '{p} gampang dicari, puas'], n: ['bungkus {p} remuk, kecewa', 'stok {p} kosong, parah'], u: ['{p} ada di warung dekat sini?', 'kemasan {p} baru ya?'] }]
+  },
+  'antam': {
+    rival: null, hero: 'Antam, emas batangan dan logam mulia',
+    q: 'Keluhan terbesar soal antrean, selisih harga jual-beli, atau keaslian? Ini pembacaan percakapan, bukan saran investasi.',
+    topics: [T('Harga dan buyback', /\b(?:harga|buyback|buy back|jual kembali|naik|turun|selisih|spread|diskon)/), T('Antrean dan ketersediaan', /\b(?:antri|antre|kuota|stok|habis|kosong|kehabisan|nomor antrian)/),
+      T('Keaslian dan sertifikat', /\b(?:asli|palsu|sertifikat|keaslian|segel|kemasan|cek)/), T('Pajak dan biaya', /\b(?:pajak|pph|biaya|admin|ongkir|asuransi)/), T('Layanan butik dan online', /\b(?:butik|pelayanan|online|aplikasi|website|pengiriman|kurir|cabang|cs|komplain)/)],
+    groupsTitle: 'Sentimen per ukuran emas', groupsSub: 'Ukuran batangan yang disebut dalam komentar.',
+    groups: [T('1 gram', /\b1 ?(?:gr|gram)\b/), T('5 gram', /\b5 ?(?:gr|gram)\b/), T('10 gram', /\b10 ?(?:gr|gram)\b/), T('25 gram', /\b25 ?(?:gr|gram)\b/), T('100 gram ke atas', /\b(?:100|250|500|1000) ?(?:gr|gram)\b/)],
+    watchTitle: 'Isu pantauan Antam', watch: [T('Antrean dan kuota beli', /\b(?:antri|antre|kuota|nomor antrian)/), T('Selisih harga jual-beli', /\b(?:buyback|buy back|spread|selisih|jual kembali)/), T('Keaslian dan sertifikat', /\b(?:palsu|asli|sertifikat|keaslian)/), T('Pajak dan biaya', /\b(?:pajak|pph|biaya|admin)/)],
+    groups2Title: 'Arah percakapan: beli atau jual', groups2Sub: 'Hitungan kata, bukan prediksi harga dan bukan saran investasi.',
+    groups2: [T('Niat beli atau menabung', /\b(?:beli|borong|nabung|menabung|invest|investasi|ambil)/), T('Niat jual atau cairkan', /\b(?:jual|buyback|cairkan|lepas|tarik)/)],
+    layout: ['moment', 'watch', 'topic', 'variant', 'trend', 'top', 'plat', 'voc', 'cloud', 'qa', 'notes'],
+    prod: ['emas antam 1 gram', 'antam 5 gram', 'logam mulia antam 10 gram', 'antam 25 gram', 'emas antam 100 gram'],
+    w: [0.32, 0.24, 0.18, 0.1, 0.16],
+    tpl: [
+      { p: ['harga {p} naik, untung buat yang beli dulu, senang', 'buyback {p} lumayan, puas'], n: ['selisih harga jual-beli {p} kemahalan, kecewa', 'harga {p} turun, rugi, kecewa'], u: ['harga {p} hari ini berapa?', 'buyback {p} hari ini berapa ya?'] },
+      { p: ['antrean {p} lancar, cepat dapat kuota', 'stok {p} ada, puas'], n: ['antri {p} lama banget, kuota habis, kecewa', 'stok {p} kosong, kehabisan lagi, parah'], u: ['kuota {p} hari ini masih ada?', 'jam berapa antrean {p} dibuka?'] },
+      { p: ['sertifikat {p} lengkap, asli dan aman', 'segel {p} rapi, terpercaya'], n: ['ada isu {p} palsu, ragu dan kecewa', 'sertifikat {p} bermasalah, kecewa'], u: ['cara cek keaslian {p} gimana?', 'sertifikat {p} bisa dicek online?'] },
+      { p: ['pajak {p} jelas dan transparan, oke', 'biaya {p} wajar, murah'], n: ['pajak {p} ribet, mahal', 'biaya tambahan {p} kemahalan, kecewa'], u: ['berapa pajak beli {p}?', 'biaya kirim {p} berapa?'] },
+      { p: ['pelayanan butik {p} ramah dan cepat, puas', 'aplikasi {p} lancar, praktis'], n: ['butik {p} pelayanannya lambat, kecewa', 'website {p} error terus, parah'], u: ['butik {p} buka jam berapa?', 'ada cabang {p} di Surabaya?'] }]
+  },
+  'kopi-tuku': {
+    rival: null, hero: 'Kopi Tuku dan jam ngopinya',
+    q: 'Kapan orang paling ramai membicarakan Tuku, dan apakah keluhan soal antrean dan harga meningkat?',
+    topics: [T('Rasa kopi dan menu', /\b(?:rasa|kopi susu|pahit|manis|enak|creamy|susu|gula aren|hambar|menu)/), T('Harga dan porsi', /\b(?:harga|mahal|murah|porsi|ukuran|naik|hemat|promo)/),
+      T('Outlet dan antrean', /\b(?:outlet|cabang|antri|antre|lokasi|parkir|tempat|buka|tutup|penuh)/), T('Layanan dan barista', /\b(?:pelayanan|barista|ramah|lambat|cepat|kasir|aplikasi|pesan)/), T('Merek dan kolaborasi', /\b(?:viral|kolaborasi|kolab|merch|tote|iklan|edisi|limited)/)],
+    groupsTitle: 'Sentimen per menu', groupsSub: 'Menu yang disebut dalam komentar.',
+    groups: [T('Es kopi susu', /\bes kopi susu|\bkopi susu/), T('Kopi hitam atau americano', /\bkopi hitam|\bamericano|\bblack/), T('Non-kopi atau teh', /\bteh\b|\bcoklat|\bnon[- ]?kopi/), T('Makanan atau roti', /\broti|\bkue|\bsnack|\bpastry|\bmakanan/)],
+    watchTitle: 'Isu pantauan Kopi Tuku', watch: [T('Antrean panjang', /\b(?:antri|antre|penuh|nunggu)/), T('Harga naik', /\b(?:naik|mahal|kemahalan)/), T('Dibanding kopi lain', /\b(?:janji jiwa|kenangan|fore|starbucks|banding)/), T('Pesan lewat aplikasi', /\b(?:aplikasi|pesan online|gofood|grabfood)/)],
+    hoursTitle: 'Jam ramai percakapan', hours: true,
+    layout: ['hour', 'variant', 'watch', 'topic', 'trend', 'top', 'plat', 'voc', 'cloud', 'qa', 'notes'],
+    prod: ['es kopi susu tuku', 'kopi hitam tuku', 'teh tuku', 'roti tuku', 'kopi tuku'],
+    w: [0.3, 0.16, 0.24, 0.16, 0.14],
+    tpl: [
+      { p: ['{p} rasanya creamy dan pas manisnya, mantap', '{p} enak banget, nagih'], n: ['{p} kali ini hambar, kecewa', '{p} terlalu manis, jelek'], u: ['menu baru apa di {p}?', '{p} yang paling laris apa?'] },
+      { p: ['harga {p} masih oke, murah buat ukuran segitu', 'promo {p} lumayan, hemat'], n: ['harga {p} naik lagi, kemahalan', '{p} makin mahal, ukurannya dikit, kecewa'], u: ['harga {p} sekarang berapa?', 'ada promo {p} bulan ini?'] },
+      { p: ['outlet {p} nyaman, antrean cepat, puas', 'parkir di {p} gampang, suka'], n: ['antri {p} lama banget, penuh terus, kecewa', 'outlet {p} tutup lebih awal, parah'], u: ['outlet {p} buka jam berapa?', 'ada cabang {p} dekat Jakarta Selatan?'] },
+      { p: ['barista {p} ramah dan cepat, puas', 'pesan lewat aplikasi {p} praktis'], n: ['pelayanan {p} lambat, kecewa', 'pesanan {p} salah terus, ribet'], u: ['bisa pesan {p} lewat aplikasi?', 'kasir {p} terima apa saja?'] },
+      { p: ['kolaborasi {p} keren, merch-nya bagus', 'edisi baru {p} seru, suka'], n: ['merch {p} selalu habis, kecewa', 'iklan {p} lebay, males'], u: ['kapan kolaborasi {p} berikutnya?', 'merch {p} dijual dimana?'] }]
+  }
+};
+BRANDS.forEach(function (b) {
+  var p = PROFILES[b.id]; if (!p) return;
+  Object.keys(p).forEach(function (k) { b[k] = p[k]; });
+  b.tags = b.tags || [];
+});
+
+var POS = new Set(('bagus baik enak mantap mantul mantab mantaps suka puas recommended rekomen rekomendasi murah hemat segar seger juara top keren favorit favorite nikmat gurih worth terbaik best ramah cepat praktis asli original wangi lezat bersih aman cinta love nagih kangen makasih senang bahagia untung cuan konsisten rapi lumayan seru sukses oke ok sip hebat istimewa terpercaya percaya jujur gercep nyaman kece cakep lancar memuaskan bermanfaat enakeun dukung apresiasi mulus sehat premium tepat terjangkau loyal langganan').split(' '));
+var NEG = new Set(('jelek buruk mahal kecewa parah lama lambat telat basi kemahalan zonk bohong tipu penipuan palsu bau pahit hambar mengecewakan rusak bocor kotor rugi antri antre nunggu males malas sampah benci marah kesal sebel ribet susah nyesel menyesal gagal komplain keluhan lebay curang mengeluh payah cacat menurun ampas ilfeel jengkel murahan tertipu kehabisan mengganggu menyebalkan nyebelin kapok overprice overpriced').split(' '));
+var NEGATORS = new Set('tidak nggak ngga gak ga gk bukan belum tak jangan tanpa kurang'.split(' '));
+var EMO_POS = ['😍', '👍', '❤', '🔥', '👏', '😋', '🥰', '😊', '💯', '✨', '🙏'];
+var EMO_NEG = ['😡', '👎', '🤮', '😤', '😠', '😞', '😢', '🤬', '💔', '😒', '🙄'];
+
+function tokens(text) {
+  return String(text).toLowerCase().replace(/https?:\/\/\S+/g, ' ').replace(/@\w+/g, ' ').replace(/#/g, ' ')
+    .replace(/(.)\1{2,}/g, '$1').match(/[a-z]+/g) || [];
+}
+function sentiment(text) {
+  var t = tokens(text), s = 0, i, v;
+  for (i = 0; i < t.length; i++) {
+    v = POS.has(t[i]) ? 1 : NEG.has(t[i]) ? -1 : 0;
+    if (!v) continue;
+    if ((i > 0 && NEGATORS.has(t[i - 1])) || (i > 1 && NEGATORS.has(t[i - 2]))) v = -v;
+    s += v;
+  }
+  EMO_POS.forEach(function (e) { if (text.indexOf(e) >= 0) s += 1; });
+  EMO_NEG.forEach(function (e) { if (text.indexOf(e) >= 0) s -= 1; });
+  return s > 0 ? 1 : s < 0 ? -1 : 0;
+}
+function normPlatform(p) {
+  var k = String(p || '').trim().toLowerCase();
+  if (/^(x|twitter|x\.com)$/.test(k)) return 'X';
+  if (/youtube|^yt$/.test(k)) return 'YouTube';
+  if (/tiktok/.test(k)) return 'TikTok';
+  if (/insta|^ig$/.test(k)) return 'Instagram';
+  if (/facebook|^fb$/.test(k)) return 'Facebook';
+  return String(p || 'Lainnya').trim().slice(0, 24) || 'Lainnya';
+}
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(t) { var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+/* Ubah catatan mentah menjadi catatan siap analisis; null jika tak valid */
+function normalizeRecord(raw, demo) {
+  var text = String(raw.text || raw.teks || '').trim();
+  if (!text) return null;
+  var bid = BRAND_KEYS[norm(raw.brand || raw.merek)] || detectBrand(text);
+  if (!bid) return null;
+  var ts = Date.parse(raw.date || raw.tanggal || '');
+  if (isNaN(ts)) return null;
+  var lower = text.toLowerCase();
+  var topics = [];
+  var bb = brandById(bid), tl = lower;
+  [].concat(bb.prod || [], bb.kw).sort(function (a, c) { return c.length - a.length; }).forEach(function (k) { tl = tl.split(k).join(' '); });
+  (bb.topics || TOPICS).forEach(function (tp) { if (tp.re.test(tl)) topics.push(tp.name); });
+  if (!topics.length) topics.push('Lainnya');
+  var url = String(raw.url || '');
+  return {
+    brand: bid, platform: normPlatform(raw.platform), text: text, ts: ts, day: ymd(ts),
+    likes: Math.max(0, parseInt(raw.likes || raw.suka || 0, 10) || 0),
+    url: /^https?:\/\//i.test(url) ? url : '',
+    sent: sentiment(text), topics: topics,
+    tags: (lower.match(/#[a-z0-9_]+/g) || []), demo: !!demo
+  };
+}
+
+/* ----- data contoh (simulasi, bukan hasil pengumpulan sungguhan) ----- */
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+var TOPIC_NAMES = ['Harga', 'Kualitas dan rasa', 'Layanan', 'Promo dan iklan', 'Kemasan'];
+var TPL = {
+  'Harga': {
+    p: ['{p} harganya masih masuk akal buat kualitas segini', 'murah banget {p} hari ini, borong ah', 'worth it sih {p} dengan harga segitu'],
+    n: ['{p} makin mahal aja, kemahalan sih', 'harga {p} naik lagi, males beli', 'harga {p} sekarang bikin kecewa'],
+    u: ['ada yang tahu harga {p} terbaru?', 'harga {p} di toko dekat rumah beda-beda ya']
+  },
+  'Kualitas dan rasa': {
+    p: ['{p} emang juara, kualitasnya konsisten', 'suka banget sama {p}, mantap', '{p} the best, rasanya nagih'],
+    n: ['kualitas {p} sekarang turun, kecewa', 'jelek banget {p} kali ini, nyesel beli', 'rasa {p} hambar, parah'],
+    u: ['baru nyobain {p}, nanti aku ceritakan kesannya', '{p} ada di rak paling depan minimarket']
+  },
+  'Layanan': {
+    p: ['pelayanan {p} ramah dan cepat, puas', 'pengiriman {p} cepat banget, makasih', 'kasir {p} ramah, nyaman belanjanya'],
+    n: ['pelayanan {p} lambat, antri lama banget', 'komplain {p} nggak ditanggapi, kecewa', 'pengiriman {p} telat, ribet urusannya'],
+    u: ['{p} buka jam berapa ya?', 'ada cabang {p} dekat Jakarta Selatan?']
+  },
+  'Promo dan iklan': {
+    p: ['promo {p} lagi seru, bonusnya lumayan', 'iklan {p} keren banget, jingle-nya nempel'],
+    n: ['iklan {p} lebay, bikin males', 'promo {p} cuma akal-akalan, syaratnya ribet'],
+    u: ['ada promo {p} bulan ini?', 'iklan {p} baru muncul di tv semalam']
+  },
+  'Kemasan': {
+    p: ['kemasan {p} rapi dan bersih, suka', 'desain kemasan {p} yang baru bagus'],
+    n: ['kemasan {p} bocor, rugi', 'sampah plastik {p} numpuk, kecewa'],
+    u: ['kemasan {p} yang baru kok beda ya?', 'label di kemasan {p} ganti?']
+  }
+};
+var EMO_P = ['😍', '👍', '🔥'], EMO_N = ['😡', '👎', '😤'];
+function genDemo() {
+  var out = [], today = new Date(); today.setHours(12, 0, 0, 0);
+  BRANDS.forEach(function (b, bi) {
+    var r = rng(1000 + bi * 77), base = [7, 6, 10, 5, 6, 5][bi];
+    var spikes = [{ off: 8 + Math.floor(r() * 18), mood: 'n' }, { off: 42 + Math.floor(r() * 25), mood: 'p' }];
+    for (var d = 89; d >= 0; d--) {
+      var date = new Date(today.getTime() - d * 864e5), dow = date.getDay();
+      var n = Math.max(1, Math.round(base * (0.6 + r() * 0.8) * (dow === 0 || dow === 6 ? 1.15 : 1)));
+      var spike = null;
+      spikes.forEach(function (s) { if (s.off === d) { spike = s; n += base * (4 + Math.floor(r() * 3)); } else if (s.off === d + 1) { n += Math.round(base * 1.2); } });
+      for (var i = 0; i < n; i++) {
+        var pp = b.bias[0], pn = b.bias[1];
+        if (spike) { if (spike.mood === 'n') { pn = 0.62; pp = 0.2; } else { pp = 0.75; pn = 0.1; } }
+        var x = r(), mood = x < pp ? 'p' : x < pp + pn ? 'n' : 'u';
+        var y = r(), acc = 0, ti = 0;
+        for (var k = 0; k < b.w.length; k++) { acc += b.w[k]; if (y < acc) { ti = k; break; } }
+        var list = (b.tpl ? b.tpl[ti] : TPL[TOPIC_NAMES[ti]])[mood];
+        var text = list[Math.floor(r() * list.length)].replace('{p}', b.prod[Math.floor(r() * b.prod.length)]);
+        if (r() < 0.3) text += ' ' + b.tags[Math.floor(r() * b.tags.length)];
+        if (spike && r() < 0.5) text += ' #viral';
+        if (mood === 'p' && r() < 0.2) text += ' ' + EMO_P[Math.floor(r() * 3)];
+        if (mood === 'n' && r() < 0.2) text += ' ' + EMO_N[Math.floor(r() * 3)];
+        var pz = r(), plat = pz < b.plat[0] ? 'X' : pz < b.plat[0] + b.plat[1] ? 'YouTube' : (function (f) { return f < 0.5 ? 'Instagram' : f < 0.75 ? 'Facebook' : 'TikTok'; })((pz - b.plat[0] - b.plat[1]) / b.plat[2]);
+        var likes = Math.floor(Math.exp(1.2 + 1.3 * (r() + r() + r() - 1.5)) * (spike ? 2.5 : 1));
+        var when = new Date(date.getTime() + (r() * 24 - 12) * 36e5);
+        if (b.hours) { var hz = r(), hr = hz < 0.3 ? 7 + Math.floor(r() * 3) : hz < 0.55 ? 12 + Math.floor(r() * 3) : hz < 0.88 ? 15 + Math.floor(r() * 4) : 19 + Math.floor(r() * 4); when = new Date(startOfDay(date.getTime()) + (hr + r()) * 36e5); }
+        var rec = normalizeRecord({ brand: b.name, platform: plat, text: text, date: when.toISOString(), likes: likes }, true);
+        if (rec) out.push(rec);
+      }
+    }
+  });
+  return out;
+}
+
+/* ----- agregasi ----- */
+function sum(recs) {
+  var pos = 0, neg = 0, neu = 0;
+  recs.forEach(function (r) { if (r.sent > 0) pos++; else if (r.sent < 0) neg++; else neu++; });
+  var n = recs.length;
+  return { n: n, pos: pos, neg: neg, neu: neu, ppos: n ? pos / n * 100 : 0, pneg: n ? neg / n * 100 : 0, net: n ? (pos - neg) / n * 100 : 0 };
+}
+function startOfDay(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function endOfDay(t) { var d = new Date(t); d.setHours(23, 59, 59, 999); return d.getTime(); }
+function buildBuckets(recs, start, end) {
+  var span = Math.round((end - start + 1) / 864e5), step = span > 120 ? 7 : 1;
+  var n = Math.ceil(span / step), b = [], i;
+  for (i = 0; i < n; i++) b.push({ t: start + i * step * 864e5, step: step, recs: [] });
+  recs.forEach(function (r) { var k = Math.floor((r.ts - start) / (step * 864e5)); if (k >= 0 && k < n) b[k].recs.push(r); });
+  b.forEach(function (x) { var s = sum(x.recs); x.total = s.n; x.pos = s.pos; x.neg = s.neg; x.neu = s.neu; });
+  return b;
+}
+/* Puncak: nilai tinggi (rata-rata + 1,5 simpangan baku) dan terbesar di sekitarnya */
+function findPeaks(b) {
+  var v = b.map(function (x) { return x.total; });
+  if (v.length < 5) return [];
+  var m = v.reduce(function (a, c) { return a + c; }, 0) / v.length;
+  var sd = Math.sqrt(v.reduce(function (a, c) { return a + (c - m) * (c - m); }, 0) / v.length);
+  var cand = [];
+  v.forEach(function (x, i) {
+    if (x < m + 1.5 * sd || x < 5) return;
+    for (var j = Math.max(0, i - 2); j <= Math.min(v.length - 1, i + 2); j++) if (v[j] > x) return;
+    cand.push(i);
+  });
+  cand.sort(function (a, c) { return v[c] - v[a]; });
+  var pick = [];
+  cand.forEach(function (i) { if (pick.length < 2 && pick.every(function (j) { return Math.abs(i - j) >= 4; })) pick.push(i); });
+  return pick; /* urut dari yang terbesar: indeks 0 = A */
+}
+function topCount(arr) {
+  var m = {}, best = null;
+  arr.forEach(function (k) { m[k] = (m[k] || 0) + 1; });
+  Object.keys(m).forEach(function (k) { if (!best || m[k] > m[best]) best = k; });
+  return best ? { key: best, n: m[best] } : null;
+}
+function peakInfo(b, idx, peakIdx) {
+  var x = b[idx], others = b.filter(function (_, i) { return peakIdx.indexOf(i) < 0; });
+  var base = others.length ? others.reduce(function (a, c) { return a + c.total; }, 0) / others.length : 1;
+  var top = x.recs.slice().sort(function (a, c) { return c.likes - a.likes; })[0];
+  var s = sum(x.recs), tags = [];
+  x.recs.forEach(function (r) { r.tags.forEach(function (t) { tags.push(t); }); });
+  return {
+    t: x.t, total: x.total, pct: base > 0 ? Math.round((x.total / base - 1) * 100) : 0,
+    top: top, plat: topCount(x.recs.map(function (r) { return r.platform; })), tag: topCount(tags), s: s
+  };
+}
+function wordStats(recs, brand) {
+  var skip = new Set('the yang dan di ke dari untuk dengan ini itu aku saya kamu kita kami dia mereka ada adalah juga sudah udah belum akan bisa mau lagi aja saja sih deh dong nih tuh lah kok nya yg gue gua lu banget sangat sekali lebih paling sama atau tapi tetapi karena jadi kalau kalo kan pun pada oleh dalam para hanya cuma masih sekarang hari baru lalu terus tau tahu kenapa apa siapa dimana gimana bagaimana kapan berapa pernah ya yah iya tidak nggak gak ga bukan tak jangan biar agar supaya sampai sampe habis bikin buat punya orang banyak semua setiap lain nanti semalam kasih kesannya coba nyobain dekat rumah toko beda jam muncul tv minimarket rak depan kali segitu segini ceritakan ganti bulan kok viral'.split(' '));
+  [].concat(brand.kw, brand.prod, brand.tags, ['air', 'galon', 'botol', 'kopi', 'mie', 'goreng', 'soto', 'emas', 'tuku', 'indomie', 'aqua', 'antam']).forEach(function (k) { tokens(k).forEach(function (w) { skip.add(w); }); });
+  var m = {};
+  recs.forEach(function (r) {
+    var seen = {};
+    tokens(r.text).forEach(function (w) {
+      if (w.length < 3 || skip.has(w) || seen[w]) return;
+      seen[w] = 1;
+      var o = m[w] || (m[w] = { w: w, n: 0, pos: 0, neg: 0 });
+      o.n++; if (r.sent > 0) o.pos++; else if (r.sent < 0) o.neg++;
+    });
+  });
+  return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, c) { return c.n - a.n; }).slice(0, 36);
+}
+function parseCSV(text) {
+  var rows = [], row = [], f = '', q = false, i, c;
+  for (i = 0; i < text.length; i++) {
+    c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  if (!rows.length) return [];
+  var head = rows[0].map(function (x) { return x.trim().toLowerCase(); });
+  return rows.slice(1).filter(function (r) { return r.length > 1; }).map(function (r) { var o = {}; head.forEach(function (h, j) { o[h] = r[j]; }); return o; });
+}
+if (typeof module !== 'undefined') module.exports = { PROFILES: PROFILES, BRANDS: BRANDS, sentiment: sentiment, genDemo: genDemo, sum: sum, normalizeRecord: normalizeRecord, buildBuckets: buildBuckets, findPeaks: findPeaks, peakInfo: peakInfo, wordStats: wordStats, parseCSV: parseCSV, startOfDay: startOfDay, endOfDay: endOfDay };
+
+</script>
+<script>
+/* ===== Tampilan ===== */
+(function () {
+  'use strict';
+  var STORE_KEY = 'sentimen-impor-v1';
+  var S = { route: 'ringkasan', days: 7, platform: 'all', demoOn: true, imported: [], seen: {}, demo: null, demoBy: {}, peakSel: 0, qa: {}, views: {}, saveNote: '' };
+  var app = document.getElementById('app'), tipEl = document.getElementById('tip'), toastEl = document.getElementById('toast');
+  var draws = [];
+
+  function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var NF = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+  var NF1 = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
+  function nf(n) { return NF.format(n); }
+  function sg(n) { var r = Math.round(n); return (r > 0 ? '+' : '') + r; }
+  function dShort(t) { return new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); }
+  function dLong(t) { return new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function toast(msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { toastEl.hidden = true; }, 5000); }
+  function niceMax(v) { var p = Math.pow(10, Math.floor(Math.log10(v))), s = [1, 2, 2.5, 5, 10]; for (var i = 0; i < s.length; i++) if (s[i] * p >= v) return s[i] * p; return 10 * p; }
+  function pctChg(a, b) { return b > 0 ? Math.round((a / b - 1) * 100) : null; }
+  function arrow(d) { return d > 0 ? '↑' : d < 0 ? '↓' : '→'; }
+
+  /* ---------- tooltip ---------- */
+  function showTip(x, y, build) {
+    tipEl.textContent = ''; build(tipEl); tipEl.hidden = false;
+    var w = tipEl.offsetWidth, hh = tipEl.offsetHeight;
+    var lx = x + 14, ly = y + 14;
+    if (lx + w > window.innerWidth - 8) lx = Math.max(8, x - w - 14);
+    if (ly + hh > window.innerHeight - 8) ly = Math.max(8, y - hh - 14);
+    tipEl.style.left = lx + 'px'; tipEl.style.top = ly + 'px';
+  }
+  function hideTip() { tipEl.hidden = true; }
+  function tipOn(el, build) {
+    el.addEventListener('pointermove', function (e) { showTip(e.clientX, e.clientY, build); });
+    el.addEventListener('pointerleave', hideTip);
+    el.addEventListener('focus', function () { var r = el.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top + r.height / 2, build); });
+    el.addEventListener('blur', hideTip);
+  }
+  function tipRow(p, color, label, val) {
+    var r = h('div', 'r'); var d = h('span', 'sw'); d.style.background = color; r.appendChild(d);
+    r.appendChild(h('span', '', label + ': ')); r.appendChild(h('b', '', val)); p.appendChild(r);
+  }
+
+  /* ---------- data aktif ---------- */
+  function byBrand() {
+    var m = {};
+    BRANDS.forEach(function (b) { m[b.id] = { recs: [], src: 'none' }; });
+    S.imported.forEach(function (r) { m[r.brand].recs.push(r); });
+    BRANDS.forEach(function (b) {
+      if (m[b.id].recs.length) m[b.id].src = 'import';
+      else if (S.demoOn) { m[b.id].recs = S.demoBy[b.id] || []; m[b.id].src = 'demo'; }
+    });
+    return m;
+  }
+  function context() {
+    var by = byBrand(), max = -Infinity, min = Infinity, plats = {};
+    BRANDS.forEach(function (b) { by[b.id].recs.forEach(function (r) { if (r.ts > max) max = r.ts; if (r.ts < min) min = r.ts; plats[r.platform] = 1; }); });
+    if (!isFinite(max)) return { by: by, empty: true, plats: [] };
+    var end = endOfDay(max), start = S.days ? startOfDay(end - (S.days - 1) * 864e5) : startOfDay(min);
+    var len = end - start + 1;
+    return { by: by, empty: false, start: start, end: end, pStart: S.days ? start - len : null, pEnd: start - 1, plats: Object.keys(plats).sort(), first: min, last: max };
+  }
+  function sel(recs, a, b) { return recs.filter(function (r) { return r.ts >= a && r.ts <= b && (S.platform === 'all' || r.platform === S.platform); }); }
+
+  /* ---------- kartu & tabel ---------- */
+  function mkCard(cls, title, sub) {
+    var c = h('section', 'card ' + cls), head = h('div', 'ch'), tw = h('div');
+    tw.appendChild(h('div', 'ct', title)); if (sub) tw.appendChild(h('div', 'cs', sub));
+    var btn = h('button', 'btn tg', 'Tabel'); btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
+    head.appendChild(tw); head.appendChild(btn); c.appendChild(head);
+    var chart = h('div', 'chart'), tb = h('div', 'tblwrap'); tb.hidden = true; c.appendChild(chart); c.appendChild(tb);
+    function apply(showTable) { tb.hidden = !showTable; chart.hidden = showTable; btn.textContent = showTable ? 'Grafik' : 'Tabel'; btn.setAttribute('aria-pressed', String(showTable)); }
+    btn.onclick = function () { S.views[title] = tb.hidden; apply(tb.hidden); };
+    apply(!!S.views[title]);
+    return {
+      el: c, chart: chart,
+      setTable: function (cols, rows) {
+        tb.textContent = ''; var t = h('table', 'tbl'), th = h('thead'), tr = h('tr');
+        cols.forEach(function (x) { tr.appendChild(h('th', '', x)); }); th.appendChild(tr); t.appendChild(th);
+        var tbd = h('tbody'); rows.forEach(function (r) { var q = h('tr'); r.forEach(function (v) { q.appendChild(h('td', '', String(v))); }); tbd.appendChild(q); });
+        t.appendChild(tbd); tb.appendChild(t);
+      }
+    };
+  }
+  function emptyIn(c, msg) { c.chart.textContent = ''; c.chart.appendChild(h('div', 'empty', msg || 'Belum ada posting pada periode dan platform ini.')); c.setTable(['Keterangan'], [[msg || 'Belum ada data']]); }
+  function legendEl(items) {
+    var l = h('div', 'legend');
+    items.forEach(function (it) {
+      var s = h('span'), k = h('i', it.line ? 'key' : 'sw'); if (it.line) k.style.borderTopColor = it.color; else k.style.background = it.color;
+      if (it.tick) { k.className = 'sw'; k.style.width = '2px'; k.style.height = '12px'; k.style.background = 'var(--ink)'; }
+      s.appendChild(k); s.appendChild(document.createTextNode(it.label)); l.appendChild(s);
+    });
+    return l;
+  }
+  function chipSent(v) {
+    var c = h('span', 'chip'), d = h('span', 'sw'); d.style.background = v > 0 ? 'var(--pos)' : v < 0 ? 'var(--neg)' : 'var(--neu)';
+    c.appendChild(d); c.appendChild(document.createTextNode(v > 0 ? 'Positif' : v < 0 ? 'Negatif' : 'Netral')); return c;
+  }
+
+  /* ---------- tile angka ---------- */
+  function tile(label, val, dl) {
+    var c = h('section', 'card kpi s3'); c.appendChild(h('div', 'lab', label)); c.appendChild(h('div', 'val', val)); c.appendChild(h('div', 'dl', dl)); return c;
+  }
+  function kpiRow(cur, prev) {
+    var g = [];
+    function dpt(a, b) { if (!prev || !prev.n) return 'periode ini'; var d = Math.round(a - b); return arrow(d) + ' ' + Math.abs(d) + ' poin dari periode sebelumnya'; }
+    var tp = prev && prev.n ? pctChg(cur.n, prev.n) : null;
+    g.push(tile('Total posting', nf(cur.n), tp == null ? 'periode ini' : arrow(tp) + ' ' + Math.abs(tp) + '% dari periode sebelumnya'));
+    g.push(tile('% positif', NF1.format(cur.ppos) + '%', nf(cur.pos) + ' posting · ' + dpt(cur.ppos, prev && prev.ppos)));
+    g.push(tile('% negatif', NF1.format(cur.pneg) + '%', nf(cur.neg) + ' posting · ' + dpt(cur.pneg, prev && prev.pneg)));
+    g.push(tile('Skor sentimen bersih', sg(cur.net), '(positif − negatif) ÷ total × 100 · ' + dpt(cur.net, prev && prev.net)));
+    return g;
+  }
+
+  /* ---------- tren ---------- */
+  function trendCard(ctx, recs) {
+    var c = mkCard('s7', 'Tren percakapan', 'Jumlah posting per hari atau minggu. Huruf menandai puncak percakapan.');
+    var info = null;
+    function draw() {
+      var box = c.chart; box.textContent = '';
+      if (!recs.length) { emptyIn(c); return; }
+      var bk = buildBuckets(recs, ctx.start, ctx.end), peaks = findPeaks(bk), step = bk[0].step;
+      var W = Math.max(300, box.clientWidth || 600), H = 280, m = { l: 42, r: 12, t: 44, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+      var yMax = niceMax(Math.max.apply(null, bk.map(function (x) { return x.total; })) || 1);
+      function X(i) { return m.l + (bk.length > 1 ? i / (bk.length - 1) * iw : iw / 2); }
+      function Y(v) { return m.t + ih - v / yMax * ih; }
+      function path(key) { return bk.map(function (x, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x[key]).toFixed(1); }).join(' '); }
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Grafik garis jumlah posting per ' + (step > 1 ? 'minggu' : 'hari') + '">';
+      for (var t = 0; t <= 4; t++) { var v = yMax * t / 4, y = Y(v); s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y + '" y2="' + y + '" stroke="' + (t ? 'var(--grid)' : 'var(--axis)') + '"/><text x="' + (m.l - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + NF1.format(v) + '</text>'; }
+      var nl = Math.min(5, bk.length);
+      for (var q = 0; q < nl; q++) { var i2 = nl === 1 ? 0 : Math.round(q * (bk.length - 1) / (nl - 1)); s += '<text x="' + X(i2) + '" y="' + (H - 6) + '" text-anchor="' + (q === 0 ? 'start' : q === nl - 1 ? 'end' : 'middle') + '">' + esc(dShort(bk[i2].t)) + '</text>'; }
+      s += '<path d="' + path('total') + ' L' + X(bk.length - 1) + ' ' + Y(0) + ' L' + X(0) + ' ' + Y(0) + ' Z" fill="var(--bar)" opacity=".10"/>';
+      s += '<path d="' + path('total') + '" fill="none" stroke="var(--bar)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      s += '<path d="' + path('pos') + '" fill="none" stroke="var(--pos)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      s += '<path d="' + path('neg') + '" fill="none" stroke="var(--neg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      peaks.forEach(function (pi, k) {
+        var x = X(pi), y = Y(bk[pi].total);
+        s += '<g class="pk" data-k="' + k + '" tabindex="0" role="button" aria-label="Puncak ' + String.fromCharCode(65 + k) + ', ' + esc(dShort(bk[pi].t)) + '" style="cursor:pointer">' +
+          '<line x1="' + x + '" x2="' + x + '" y1="' + (y - 6) + '" y2="' + (y - 24) + '" stroke="var(--ink2)"/>' +
+          '<circle cx="' + x + '" cy="' + y + '" r="5" fill="var(--bar)" stroke="var(--surface)" stroke-width="2"/>' +
+          '<circle cx="' + x + '" cy="' + (y - 34) + '" r="12" fill="var(--accent)"/>' +
+          '<text x="' + x + '" y="' + (y - 29.5) + '" text-anchor="middle" style="fill:var(--accent-ink);font-weight:700;font-size:12px">' + String.fromCharCode(65 + k) + '</text></g>';
+      });
+      s += '<line id="xh" y1="' + m.t + '" y2="' + (m.t + ih) + '" stroke="var(--ink2)" stroke-dasharray="3 3" visibility="hidden"/>';
+      s += '<rect id="ov" x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '" fill="transparent"/></svg>';
+      var lg = legendEl([{ line: 1, color: 'var(--bar)', label: 'Semua posting' }, { line: 1, color: 'var(--pos)', label: 'Positif' }, { line: 1, color: 'var(--neg)', label: 'Negatif' }]);
+      box.appendChild(lg);
+      var wrap = h('div'); wrap.style.position = 'relative'; wrap.innerHTML = s; box.appendChild(wrap);
+      var svg = wrap.querySelector('svg'), xh = svg.querySelector('#xh'), ov = svg.querySelector('#ov');
+      function at(e) { var r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width); return Math.max(0, Math.min(bk.length - 1, Math.round((px - m.l) / iw * (bk.length - 1)))); }
+      ov.addEventListener('pointermove', function (e) {
+        var i = at(e), b = bk[i]; xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.setAttribute('visibility', 'visible');
+        showTip(e.clientX, e.clientY, function (p) {
+          p.appendChild(h('b', '', (step > 1 ? 'Minggu ' : '') + dLong(b.t))); tipRow(p, 'var(--bar)', 'Semua posting', nf(b.total)); tipRow(p, 'var(--pos)', 'Positif', nf(b.pos)); tipRow(p, 'var(--neu)', 'Netral', nf(b.neu)); tipRow(p, 'var(--neg)', 'Negatif', nf(b.neg));
+        });
+      });
+      ov.addEventListener('pointerleave', function () { xh.setAttribute('visibility', 'hidden'); hideTip(); });
+      var pop = null;
+      function showPop(k) {
+        if (pop) pop.remove(); pop = null; if (!peaks.length || k >= peaks.length) return;
+        S.peakSel = k; var pi = peaks[k], inf = peakInfo(bk, pi, peaks);
+        pop = h('div', 'pop'); pop.appendChild(h('h4', '', String.fromCharCode(65 + k) + ' · ' + (step > 1 ? 'Minggu ' : '') + dLong(inf.t)));
+        var p1 = h('div'); p1.appendChild(document.createTextNode(inf.pct > 0 ? 'Volume ' : 'Volume ')); p1.appendChild(h('b', '', Math.abs(inf.pct) + '% ' + (inf.pct >= 0 ? 'lebih tinggi' : 'lebih rendah'))); p1.appendChild(document.createTextNode(' dari biasanya (' + nf(inf.total) + ' posting). Penyebab utama:')); pop.appendChild(p1);
+        var ul = h('ul');
+        function li(b, t) { var l = h('li'); l.appendChild(h('b', '', b)); l.appendChild(document.createTextNode(' ' + t)); ul.appendChild(l); }
+        if (inf.top) li(nf(inf.top.likes) + ' like', 'pada posting teratas di ' + inf.top.platform);
+        if (inf.tag) li(nf(inf.tag.n) + ' posting', 'memakai tagar ' + inf.tag.key);
+        if (inf.plat) li(nf(inf.plat.n) + ' posting', 'dari ' + inf.plat.key + ' (' + Math.round(inf.plat.n / inf.total * 100) + '%)');
+        li(Math.round(inf.s.pneg) + '% negatif,', Math.round(inf.s.ppos) + '% positif');
+        pop.appendChild(ul); wrap.appendChild(pop);
+        if (W < 520) { pop.style.position = 'static'; pop.style.width = '100%'; pop.style.marginTop = '8px'; return; }
+        var x = X(pi), pw = pop.offsetWidth, left = x + 18; if (left + pw > W - 4) left = Math.max(4, x - pw - 18);
+        pop.style.left = left + 'px'; pop.style.top = '46px';
+      }
+      svg.querySelectorAll('.pk').forEach(function (g) {
+        function go() { showPop(+g.getAttribute('data-k')); }
+        g.addEventListener('click', go); g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      });
+      if (peaks.length) showPop(Math.min(S.peakSel, peaks.length - 1));
+      c.setTable(['Tanggal', 'Semua posting', 'Positif', 'Netral', 'Negatif'], bk.map(function (b) { return [dLong(b.t), b.total, b.pos, b.neu, b.neg]; }));
+    }
+    return { el: c.el, draw: draw };
+  }
+
+  /* ---------- percakapan per platform ---------- */
+  function platCard(ctx, cur, prev) {
+    var c = mkCard('s5', 'Percakapan per platform', 'Panjang batang = jumlah posting. Garis hitam = periode sebelumnya.');
+    function draw() {
+      var box = c.chart; box.textContent = '';
+      if (!cur.length) { emptyIn(c); return; }
+      var map = {}, pm = {};
+      cur.forEach(function (r) { (map[r.platform] = map[r.platform] || []).push(r); });
+      prev.forEach(function (r) { pm[r.platform] = (pm[r.platform] || 0) + 1; });
+      var rows = Object.keys(map).map(function (k) { return { k: k, s: sum(map[k]), p: pm[k] || 0 }; }).sort(function (a, b) { return b.s.n - a.s.n; });
+      var hasPrev = ctx.pStart != null && prev.length > 0;
+      var W = Math.max(280, box.clientWidth || 400), rowH = 46, H = rows.length * rowH + 8, lw = 78, rp = 112, bw = W - lw - rp;
+      var mx = Math.max.apply(null, rows.map(function (r) { return Math.max(r.s.n, r.p); })) || 1;
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Batang jumlah posting per platform">';
+      rows.forEach(function (r, i) {
+        var y = i * rowH + 10, bh = 22, x0 = lw, tot = r.s.n / mx * bw, id = 'cp' + i;
+        s += '<text x="0" y="' + (y + 15) + '" style="fill:var(--ink)">' + esc(r.k) + '</text>';
+        s += '<clipPath id="' + id + '"><rect x="' + (x0 - 12) + '" y="' + y + '" width="' + (tot + 12) + '" height="' + bh + '" rx="4"/></clipPath><g clip-path="url(#' + id + ')">';
+        var cx = x0, parts = [['pos', r.s.pos, 'var(--pos)'], ['neu', r.s.neu, 'var(--neu)'], ['neg', r.s.neg, 'var(--neg)']].filter(function (p) { return p[1] > 0; });
+        parts.forEach(function (p, j) { var w = p[1] / mx * bw, ww = Math.max(0, w - (j < parts.length - 1 ? 2 : 0)); s += '<rect x="' + cx + '" y="' + y + '" width="' + ww + '" height="' + bh + '" fill="' + p[2] + '"/>'; cx += w; });
+        s += '</g>';
+        if (hasPrev) { var tx = x0 + r.p / mx * bw; s += '<line x1="' + tx + '" x2="' + tx + '" y1="' + (y - 4) + '" y2="' + (y + bh + 4) + '" stroke="var(--ink)" stroke-width="2"/>'; }
+        var ch = hasPrev ? pctChg(r.s.n, r.p) : null;
+        s += '<text x="' + (x0 + Math.max(tot, hasPrev ? r.p / mx * bw : 0) + 10) + '" y="' + (y + 15) + '"><tspan style="fill:var(--ink);font-weight:600;font-size:12px">' + nf(r.s.n) + '</tspan><tspan dx="6">' + (ch == null ? '' : arrow(ch) + ' ' + Math.abs(ch) + '%') + '</tspan></text>';
+        s += '<rect class="hit" data-i="' + i + '" x="0" y="' + (y - 6) + '" width="' + W + '" height="' + (bh + 12) + '" fill="transparent" tabindex="0" aria-label="' + esc(r.k) + ': ' + r.s.n + ' posting"/>';
+      });
+      s += '</svg>';
+      box.appendChild(legendEl([{ color: 'var(--pos)', label: 'Positif' }, { color: 'var(--neu)', label: 'Netral' }, { color: 'var(--neg)', label: 'Negatif' }, { tick: 1, label: 'Periode sebelumnya' }]));
+      var wrap = h('div'); wrap.innerHTML = s; box.appendChild(wrap);
+      wrap.querySelectorAll('.hit').forEach(function (el) {
+        var r = rows[+el.getAttribute('data-i')];
+        tipOn(el, function (p) { p.appendChild(h('b', '', r.k)); tipRow(p, 'var(--bar)', 'Total', nf(r.s.n)); tipRow(p, 'var(--pos)', 'Positif', nf(r.s.pos)); tipRow(p, 'var(--neu)', 'Netral', nf(r.s.neu)); tipRow(p, 'var(--neg)', 'Negatif', nf(r.s.neg)); if (hasPrev) tipRow(p, 'var(--ink)', 'Periode sebelumnya', nf(r.p)); });
+      });
+      c.setTable(['Platform', 'Total', 'Positif', 'Netral', 'Negatif', 'Periode sebelumnya'], rows.map(function (r) { return [r.k, r.s.n, r.s.pos, r.s.neu, r.s.neg, hasPrev ? r.p : '-']; }));
+    }
+    return { el: c.el, draw: draw };
+  }
+
+  /* ---------- porsi suara (donat) ---------- */
+  function arcPath(cx, cy, R, r, a0, a1) {
+    var big = a1 - a0 > Math.PI ? 1 : 0;
+    function p(rad, a) { return (cx + rad * Math.cos(a)).toFixed(2) + ' ' + (cy + rad * Math.sin(a)).toFixed(2); }
+    return 'M' + p(R, a0) + ' A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + p(R, a1) + ' L' + p(r, a1) + ' A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + p(r, a0) + ' Z';
+  }
+  function vocCard(ctx, selId, cls) {
+    var c = mkCard(cls, 'Porsi suara', 'Porsi jumlah posting antar enam brand pada periode ini.');
+    function draw() {
+      var box = c.chart; box.textContent = '';
+      var rows = BRANDS.map(function (b) { return { b: b, n: sel(ctx.by[b.id].recs, ctx.start, ctx.end).length }; }), tot = rows.reduce(function (a, r) { return a + r.n; }, 0);
+      if (!tot) { emptyIn(c); return; }
+      var size = 210, cx = 105, cy = 105, R = 96, r = 62, a = -Math.PI / 2, s = '<svg viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="Donat porsi suara antar brand" style="max-width:210px">';
+      rows.forEach(function (x, i) {
+        if (!x.n) return; var sw = x.n / tot * Math.PI * 2, a0 = a + 0.012, a1 = a + sw - 0.012; if (sw > 6.2) a1 = a + 6.2; a += sw;
+        var mid = (a0 + a1) / 2, off = x.b.id === selId ? 7 : 0;
+        s += '<path class="sl" data-i="' + i + '" tabindex="0" aria-label="' + esc(x.b.name) + ': ' + Math.round(x.n / tot * 100) + '%" d="' + arcPath(cx + off * Math.cos(mid), cy + off * Math.sin(mid), R, r, a0, a1) + '" fill="' + x.b.color + '" stroke="var(--surface)" stroke-width="2" style="cursor:pointer"/>';
+      });
+      var cs = rows.filter(function (x) { return x.b.id === selId; })[0];
+      if (cs) s += '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" style="fill:var(--ink);font-size:26px;font-weight:700">' + Math.round(cs.n / tot * 100) + '%</text><text x="' + cx + '" y="' + (cy + 22) + '" text-anchor="middle">' + esc(cs.b.name) + '</text>';
+      else s += '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" style="fill:var(--ink);font-size:22px;font-weight:700">' + nf(tot) + '</text><text x="' + cx + '" y="' + (cy + 22) + '" text-anchor="middle">posting</text>';
+      s += '</svg>';
+      var row = h('div', 'row'); row.style.justifyContent = 'center'; row.style.gap = '18px';
+      var sv = h('div'); sv.style.width = '210px'; sv.innerHTML = s; row.appendChild(sv);
+      var lg = h('div'); lg.style.minWidth = '170px';
+      rows.forEach(function (x) {
+        var bt = h('button', 'tab'); bt.type = 'button'; bt.style.display = 'flex'; bt.style.width = '100%'; bt.style.marginBottom = '4px'; bt.style.justifyContent = 'space-between';
+        bt.setAttribute('aria-current', String(x.b.id === selId)); if (x.b.id === selId) bt.style.borderColor = 'var(--ink)';
+        var l = h('span'); l.style.display = 'inline-flex'; l.style.gap = '8px'; l.style.alignItems = 'center'; var d = h('i', 'dot'); d.style.background = x.b.color; l.appendChild(d); l.appendChild(document.createTextNode(x.b.name)); bt.appendChild(l);
+        bt.appendChild(h('span', '', tot ? Math.round(x.n / tot * 100) + '%' : '0%')); bt.onclick = function () { go(x.b.id); }; lg.appendChild(bt);
+      });
+      row.appendChild(lg); box.appendChild(row);
+      sv.querySelectorAll('.sl').forEach(function (el) { var x = rows[+el.getAttribute('data-i')]; tipOn(el, function (p) { p.appendChild(h('b', '', x.b.name)); tipRow(p, x.b.color, 'Posting', nf(x.n)); tipRow(p, 'var(--ink2)', 'Porsi', NF1.format(x.n / tot * 100) + '%'); }); el.addEventListener('click', function () { go(x.b.id); }); });
+      c.setTable(['Brand', 'Posting', 'Porsi'], rows.map(function (x) { return [x.b.name, x.n, NF1.format(x.n / tot * 100) + '%']; }));
+    }
+    return { el: c.el, draw: draw };
+  }
+
+  /* ---------- topik utama (awan kata) ---------- */
+  function cloudCard(b, recs) {
+    var c = mkCard('s7', 'Topik utama', 'Kata yang paling sering muncul. Biru cenderung positif, merah cenderung negatif.');
+    function draw() {
+      var box = c.chart; box.textContent = '';
+      var ws = wordStats(recs, b); if (!ws.length) { emptyIn(c); return; }
+      var mx = ws[0].n, list = ws.slice().sort(function (a, z) { var ha = (a.w.charCodeAt(0) * 31 + a.w.length * 7) % 97, hz = (z.w.charCodeAt(0) * 31 + z.w.length * 7) % 97; return ha - hz; });
+      var cl = h('div', 'cloud');
+      list.forEach(function (o) {
+        var t = (o.pos + o.neg) ? (o.pos - o.neg) / (o.pos + o.neg) : 0, sp = h('span', '', o.w);
+        sp.style.fontSize = (14 + Math.round(Math.pow(o.n / mx, 0.7) * 30)) + 'px'; sp.style.color = t > 0.25 ? 'var(--pos-t)' : t < -0.25 ? 'var(--neg-t)' : 'var(--ink2)';
+        sp.tabIndex = 0; tipOn(sp, function (p) { p.appendChild(h('b', '', o.w)); tipRow(p, 'var(--ink2)', 'Muncul di', nf(o.n) + ' posting'); tipRow(p, 'var(--pos)', 'Positif', nf(o.pos)); tipRow(p, 'var(--neg)', 'Negatif', nf(o.neg)); });
+        cl.appendChild(sp);
+      });
+      box.appendChild(cl);
+      c.setTable(['Kata', 'Jumlah posting', 'Positif', 'Negatif'], ws.map(function (o) { return [o.w, o.n, o.pos, o.neg]; }));
+    }
+    return { el: c.el, draw: draw };
+  }
+
+  /* ---------- sentimen per topik ---------- */
+  var uid = 0;
+  function groupCard(title, sub, recs, groups, test, span) {
+    var c = mkCard(span || 's5', title, sub), id0 = 'g' + (++uid) + '_';
+    function draw() {
+      var box = c.chart; box.textContent = '';
+      var rows = groups.map(function (g) { return { k: g.name, s: sum(recs.filter(function (r) { return test(r, g); })) }; }).filter(function (x) { return x.s.n > 0; }).sort(function (a, b) { return b.s.n - a.s.n; });
+      if (!rows.length) { emptyIn(c, 'Belum ada komentar yang cocok dengan daftar kata untuk bagian ini.'); return; }
+      var W = Math.max(280, box.clientWidth || 400), rowH = 38, H = rows.length * rowH + 4, lw = 150, rp = 52, bw = W - lw - rp;
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '">';
+      rows.forEach(function (r, i) {
+        var y = i * rowH + 6, bh = 20, cx = lw, parts = [[r.s.pos, 'var(--pos)'], [r.s.neu, 'var(--neu)'], [r.s.neg, 'var(--neg)']].filter(function (p) { return p[0] > 0; });
+        s += '<text x="0" y="' + (y + 14) + '" style="fill:var(--ink)">' + esc(r.k.length > 24 ? r.k.slice(0, 23) + '…' : r.k) + '</text><clipPath id="' + id0 + i + '"><rect x="' + lw + '" y="' + y + '" width="' + bw + '" height="' + bh + '" rx="4"/></clipPath><g clip-path="url(#' + id0 + i + ')">';
+        parts.forEach(function (p, j) { var w = p[0] / r.s.n * bw; s += '<rect x="' + cx + '" y="' + y + '" width="' + Math.max(0, w - (j < parts.length - 1 ? 2 : 0)) + '" height="' + bh + '" fill="' + p[1] + '"/>'; cx += w; });
+        s += '</g><text x="' + (lw + bw + 8) + '" y="' + (y + 14) + '" style="fill:var(--ink);font-weight:600">' + nf(r.s.n) + '</text>';
+        s += '<rect class="hit" data-i="' + i + '" x="0" y="' + (y - 4) + '" width="' + W + '" height="' + (bh + 8) + '" fill="transparent" tabindex="0" aria-label="' + esc(r.k) + ': ' + r.s.n + ' posting"/>';
+      });
+      s += '</svg>';
+      box.appendChild(legendEl([{ color: 'var(--pos)', label: 'Positif' }, { color: 'var(--neu)', label: 'Netral' }, { color: 'var(--neg)', label: 'Negatif' }]));
+      var wrap = h('div'); wrap.innerHTML = s; box.appendChild(wrap);
+      wrap.querySelectorAll('.hit').forEach(function (el) { var r = rows[+el.getAttribute('data-i')]; tipOn(el, function (p) { p.appendChild(h('b', '', r.k)); tipRow(p, 'var(--pos)', 'Positif', nf(r.s.pos) + ' (' + Math.round(r.s.ppos) + '%)'); tipRow(p, 'var(--neu)', 'Netral', nf(r.s.neu)); tipRow(p, 'var(--neg)', 'Negatif', nf(r.s.neg) + ' (' + Math.round(r.s.pneg) + '%)'); }); });
+      c.setTable([title.split(' ')[0] === 'Sentimen' ? 'Kelompok' : 'Kelompok', 'Posting', 'Positif', 'Netral', 'Negatif'], rows.map(function (r) { return [r.k, r.s.n, r.s.pos, r.s.neu, r.s.neg]; }));
+    }
+    return { el: c.el, draw: draw };
+  }
+  function lc(r) { return r.text.toLowerCase(); }
+  function topicCard(b, recs) {
+    return groupCard('Sentimen per topik', 'Topik khusus ' + b.name + '. Satu posting bisa masuk lebih dari satu topik.', recs, b.topics.concat([{ name: 'Lainnya' }]), function (r, g) { return r.topics.indexOf(g.name) >= 0; }, 's5');
+  }
+  function variantCard(b, recs) { return groupCard(b.groupsTitle, b.groupsSub, recs, b.groups, function (r, g) { return g.re.test(lc(r)); }, 's5'); }
+  function momentCard(b, recs) { return groupCard(b.groups2Title, b.groups2Sub, recs, b.groups2, function (r, g) { return g.re.test(lc(r).replace(/jual[- ]?beli/g, ' ')); }, 's5'); }
+
+  /* ---------- isu pantauan ---------- */
+  function watchCard(b, cur, prev) {
+    var c = mkCard('s7', b.watchTitle, 'Daftar kata khusus ' + b.name + '. Panah membandingkan dengan periode sebelumnya.');
+    function draw() {
+      var box = c.chart; box.textContent = '';
+      var rows = b.watch.map(function (w) {
+        var m = cur.filter(function (r) { return w.re.test(lc(r)); }), pm = prev.filter(function (r) { return w.re.test(lc(r)); }), s = sum(m);
+        var ex = m.filter(function (r) { return r.sent < 0; }).sort(function (a, d) { return d.likes - a.likes; })[0] || m.slice().sort(function (a, d) { return d.likes - a.likes; })[0];
+        return { w: w, n: m.length, pn: pm.length, s: s, ex: ex, share: cur.length ? m.length / cur.length * 100 : 0 };
+      }).sort(function (a, d) { return d.n - a.n; });
+      if (!cur.length) { emptyIn(c); return; }
+      var list = h('ul', 'watch');
+      rows.forEach(function (r) {
+        var li = h('li'), top = h('div', 'row'); top.appendChild(h('b', '', r.w.name)); top.appendChild(h('span', 'cs', nf(r.n) + ' posting · ' + NF1.format(r.share) + '% dari semua'));
+        if (S.days && prev.length) { var d = pctChg(r.n, r.pn); top.appendChild(h('span', 'chip', d == null ? (r.n ? 'baru muncul' : 'tidak ada') : arrow(d) + ' ' + Math.abs(d) + '%')); }
+        if (r.n) top.appendChild(chipSent(r.s.net > 10 ? 1 : r.s.net < -10 ? -1 : 0));
+        li.appendChild(top);
+        var bar = h('div', 'wb'), fill = h('i'); fill.style.width = Math.min(100, r.share * 3) + '%'; fill.style.background = b.color; bar.appendChild(fill); li.appendChild(bar);
+        if (r.ex) li.appendChild(h('div', 'cs', (r.ex.sent < 0 ? 'Contoh keluhan: “' : 'Contoh: “') + (r.ex.text.length > 110 ? r.ex.text.slice(0, 110) + '…' : r.ex.text) + '”'));
+        list.appendChild(li);
+      });
+      box.appendChild(list);
+      c.setTable(['Isu', 'Posting', 'Periode sebelumnya', 'Positif', 'Negatif'], rows.map(function (r) { return [r.w.name, r.n, r.pn, r.s.pos, r.s.neg]; }));
+    }
+    return { el: c.el, draw: draw };
+  }
+
+  /* ---------- duel dua brand sejenis ---------- */
+  function duelCard(ctx, b, cur) {
+    var o = brandById(b.rival), oi = ctx.by[o.id], c = mkCard('s7', b.name + ' dan ' + o.name, 'Dua brand sejenis pada periode dan platform yang sama.');
+    var oc = oi.src === 'none' ? [] : sel(oi.recs, ctx.start, ctx.end);
+    function draw() {
+      var box = c.chart; box.textContent = '';
+      if (!cur.length && !oc.length) { emptyIn(c); return; }
+      var a = sum(cur), d = sum(oc), tot = a.n + d.n, grid = h('div', 'duel');
+      [[b, a], [o, d]].forEach(function (p) {
+        var col = h('div', 'dcol'), t = h('div', 'row'), dot = h('i', 'dot'); dot.style.background = p[0].color; t.appendChild(dot); t.appendChild(h('b', '', p[0].name)); col.appendChild(t);
+        col.appendChild(h('div', 'big2', p[1].n ? sg(p[1].net) : '–')); col.appendChild(h('div', 'cs', 'skor sentimen bersih'));
+        col.appendChild(h('div', 'cs', nf(p[1].n) + ' posting · ' + Math.round(p[1].ppos) + '% positif · ' + Math.round(p[1].pneg) + '% negatif')); grid.appendChild(col);
+      });
+      box.appendChild(grid);
+      var sov = h('div', 'seg'); [[a.n, b.color], [d.n, o.color]].forEach(function (p) { if (p[0]) { var i = h('i'); i.style.background = p[1]; i.style.flex = String(p[0]); sov.appendChild(i); } });
+      box.appendChild(h('div', 'cs', 'Porsi suara berdua: ' + b.name + ' ' + (tot ? Math.round(a.n / tot * 100) : 0) + '%, ' + o.name + ' ' + (tot ? Math.round(d.n / tot * 100) : 0) + '%')); box.appendChild(sov);
+      var plats = {}; cur.concat(oc).forEach(function (r) { plats[r.platform] = 1; });
+      var rows = Object.keys(plats).sort().map(function (p) { var x = sum(cur.filter(function (r) { return r.platform === p; })), y = sum(oc.filter(function (r) { return r.platform === p; })); return { p: p, x: x, y: y }; });
+      var W = Math.max(280, box.clientWidth || 500), rowH = 44, H = rows.length * rowH + 8, lw = 84, mid = lw + (W - lw - 40) / 2, half = (W - lw - 40) / 2, mx = Math.max(20, Math.max.apply(null, rows.map(function (r) { return Math.max(Math.abs(r.x.net), Math.abs(r.y.net)); })));
+      var sv = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Skor sentimen bersih per platform"><line x1="' + mid + '" x2="' + mid + '" y1="0" y2="' + H + '" stroke="var(--axis)"/>';
+      rows.forEach(function (r, i) {
+        var y0 = i * rowH + 4; sv += '<text x="0" y="' + (y0 + 20) + '" style="fill:var(--ink)">' + esc(r.p) + '</text>';
+        [[r.x, b.color, 0], [r.y, o.color, 17]].forEach(function (q) {
+          var w = Math.abs(q[0].net) / mx * half, pos = q[0].net >= 0;
+          sv += q[0].n ? '<rect x="' + (pos ? mid : mid - w) + '" y="' + (y0 + q[2]) + '" width="' + Math.max(w, 1) + '" height="14" rx="3" fill="' + q[1] + '"/><text x="' + (pos ? mid + w + 5 : mid - w - 5) + '" y="' + (y0 + q[2] + 11) + '" text-anchor="' + (pos ? 'start' : 'end') + '" style="fill:var(--ink)">' + sg(q[0].net) + '</text>' : '';
+        });
+      });
+      sv += '</svg>'; box.appendChild(legendEl([{ color: b.color, label: b.name }, { color: o.color, label: o.name }])); var w2 = h('div'); w2.innerHTML = sv; box.appendChild(w2);
+      c.setTable(['Platform', b.name + ' posting', b.name + ' skor', o.name + ' posting', o.name + ' skor'], rows.map(function (r) { return [r.p, r.x.n, sg(r.x.net), r.y.n, sg(r.y.net)]; }));
+    }
+    return { el: c.el, draw: draw };
+  }
+
+  /* ---------- jam ramai ---------- */
+  function hourCard(b, cur) {
+    var c = mkCard('s12', b.hoursTitle, 'Jumlah posting menurut jam, memakai jam di browser Anda. Batang tebal = tiga jam teramai.');
+    function draw() {
+      var box = c.chart; box.textContent = ''; if (!cur.length) { emptyIn(c); return; }
+      var hs = []; for (var i = 0; i < 24; i++) hs.push([]); cur.forEach(function (r) { hs[new Date(r.ts).getHours()].push(r); });
+      var cnt = hs.map(function (x) { return x.length; }), mx = Math.max.apply(null, cnt), top = cnt.map(function (v, i) { return [v, i]; }).sort(function (a, d) { return d[0] - a[0]; }).slice(0, 3).map(function (x) { return x[1]; });
+      var W = Math.max(300, box.clientWidth || 700), H = 190, L = 34, B = 24, bw = (W - L) / 24, ymax = niceMax(Math.max(1, mx)), s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Jam ramai percakapan">';
+      [0, 0.5, 1].forEach(function (f) { var y = H - B - f * (H - B - 8); s += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="var(--grid)"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + nf(ymax * f) + '</text>'; });
+      cnt.forEach(function (v, i) { var hh = v / ymax * (H - B - 8), x = L + i * bw + 2, isTop = top.indexOf(i) >= 0 && v > 0; s += '<rect x="' + x + '" y="' + (H - B - hh) + '" width="' + Math.max(1, bw - 4) + '" height="' + hh + '" rx="3" fill="' + b.color + '" opacity="' + (isTop ? 1 : 0.45) + '"/>'; if (i % 3 === 0) s += '<text x="' + (x + (bw - 4) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + pad(i) + '</text>'; s += '<rect class="hit" data-i="' + i + '" x="' + (L + i * bw) + '" y="0" width="' + bw + '" height="' + (H - B) + '" fill="transparent" tabindex="0" aria-label="Jam ' + pad(i) + ': ' + v + ' posting"/>'; });
+      s += '</svg>'; var wrap = h('div'); wrap.innerHTML = s; box.appendChild(wrap);
+      wrap.querySelectorAll('.hit').forEach(function (el) { var i = +el.getAttribute('data-i'), x = sum(hs[i]); tipOn(el, function (p) { p.appendChild(h('b', '', 'Pukul ' + pad(i) + '.00–' + pad(i) + '.59')); tipRow(p, b.color, 'Posting', nf(x.n)); if (x.n) { tipRow(p, 'var(--pos)', 'Positif', Math.round(x.ppos) + '%'); tipRow(p, 'var(--neg)', 'Negatif', Math.round(x.pneg) + '%'); } }); });
+      var ts = top.slice().sort(function (a, d) { return a - d; }).map(function (i) { return pad(i) + '.00'; }).join(', ');
+      box.appendChild(h('div', 'cs', 'Jam teramai: ' + ts + '. Pakai ini untuk menjadwalkan unggahan atau memantau keluhan saat ramai.'));
+      c.setTable(['Jam', 'Posting', '% negatif'], hs.map(function (x, i) { var q = sum(x); return [pad(i) + '.00', q.n, Math.round(q.pneg) + '%']; }));
+    }
+    return { el: c.el, draw: draw };
+  }
+
+  /* ---------- sorotan brand ---------- */
+  function heroCard(b, cur, prev) {
+    var c = h('section', 'card s12 hero'); c.style.borderTop = '4px solid ' + b.color;
+    c.appendChild(h('div', 'ct', b.hero)); c.appendChild(h('div', 'cs', 'Pertanyaan utama: ' + b.q));
+    var facts = h('div', 'facts'); c.appendChild(facts);
+    function fact(k, v) { var d = h('div', 'fact'); d.appendChild(h('div', 'cs', k)); d.appendChild(h('div', 'fv', v)); facts.appendChild(d); }
+    if (!cur.length) { fact('Status', 'Belum ada posting pada periode dan platform ini'); return { el: c }; }
+    var tm = {}; cur.forEach(function (r) { r.topics.forEach(function (t) { if (t !== 'Lainnya') (tm[t] = tm[t] || []).push(r); }); });
+    var tr = Object.keys(tm).map(function (k) { return { k: k, s: sum(tm[k]) }; });
+    var big = tr.slice().sort(function (a, d) { return d.s.n - a.s.n; })[0], worst = tr.filter(function (x) { return x.s.n >= 5; }).sort(function (a, d) { return a.s.net - d.s.net; })[0], best = tr.filter(function (x) { return x.s.n >= 5; }).sort(function (a, d) { return d.s.net - a.s.net; })[0];
+    var ws = b.watch.map(function (w) { return { k: w.name, n: cur.filter(function (r) { return w.re.test(lc(r)); }).length }; }).sort(function (a, d) { return d.n - a.n; })[0];
+    if (big) fact('Topik paling ramai', big.k + ' (' + nf(big.s.n) + ' posting)');
+    if (worst) fact(worst.s.net < 0 ? 'Paling banyak keluhan' : 'Skor topik terendah', worst.k + ' (skor ' + sg(worst.s.net) + ')');
+    if (best && (!worst || best.k !== worst.k)) fact('Paling disukai', best.k + ' (skor ' + sg(best.s.net) + ')');
+    if (ws && ws.n) fact('Isu pantauan terbesar', ws.k + ' (' + nf(ws.n) + ' posting)');
+    if (cur.length < 30) c.appendChild(h('div', 'cs', 'Sampel kecil (' + nf(cur.length) + ' posting): baca sebagai petunjuk awal, bukan kesimpulan. Coba periode 30 hari.'));
+    return { el: c };
+  }
+
+  /* ---------- komentar paling berpengaruh ---------- */
+  function topPostsCard(recs) {
+    var c = mkCard('s7', 'Komentar paling banyak disukai', 'Lima komentar positif dan lima negatif dengan like terbanyak.');
+    function draw() {
+      var box = c.chart; box.textContent = '';
+      if (!recs.length) { emptyIn(c); return; }
+      function top(v) { return recs.filter(function (r) { return r.sent === v; }).sort(function (a, b) { return b.likes - a.likes; }).slice(0, 5); }
+      var list = top(1).concat(top(-1)), wrap = h('div', 'tblwrap'), t = h('table', 'tbl'), th = h('thead'), tr = h('tr');
+      ['Label', 'Komentar', 'Platform', 'Tanggal', 'Like'].forEach(function (x) { tr.appendChild(h('th', '', x)); }); th.appendChild(tr); t.appendChild(th);
+      var tb = h('tbody');
+      list.forEach(function (r) {
+        var q = h('tr'), td = h('td'); td.appendChild(chipSent(r.sent)); q.appendChild(td);
+        var tx = h('td'), txt = r.text.length > 140 ? r.text.slice(0, 140) + '…' : r.text;
+        if (r.url) { var a = h('a', '', txt); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; tx.appendChild(a); } else tx.textContent = txt;
+        q.appendChild(tx); q.appendChild(h('td', '', r.platform)); q.appendChild(h('td', '', dShort(r.ts))); q.appendChild(h('td', '', nf(r.likes))); tb.appendChild(q);
+      });
+      t.appendChild(tb); wrap.appendChild(t); box.appendChild(wrap);
+      c.setTable(['Label', 'Komentar', 'Platform', 'Tanggal', 'Like'], list.map(function (r) { return [r.sent > 0 ? 'Positif' : 'Negatif', r.text, r.platform, dLong(r.ts), r.likes]; }));
+    }
+    return { el: c.el, draw: draw };
+  }
+
+  /* ---------- uji ketepatan label ---------- */
+  function qaCard(b, recs) {
+    var c = h('section', 'card s5'), head = h('div', 'ch'), tw = h('div');
+    tw.appendChild(h('div', 'ct', 'Uji ketepatan label')); tw.appendChild(h('div', 'cs', 'Periksa 10 komentar acak. Tandai benar atau salah, lalu lihat tingkat ketepatan kamus kata.')); head.appendChild(tw);
+    var go2 = h('button', 'btn tg', 'Ambil 10 komentar'); go2.type = 'button'; head.appendChild(go2); c.appendChild(head);
+    var res = h('div'), ul = h('ul', 'qa'); c.appendChild(res); c.appendChild(ul);
+    var st = S.qa[b.id] || (S.qa[b.id] = { items: [] });
+    function score() { var d = st.items.filter(function (i) { return i.ok != null; }), ok = d.filter(function (i) { return i.ok; }).length; return { n: d.length, ok: ok }; }
+    function paint() {
+      ul.textContent = ''; var sc = score();
+      res.textContent = sc.n ? 'Benar ' + sc.ok + ' dari ' + sc.n + ' yang diperiksa (' + Math.round(sc.ok / sc.n * 100) + '%)' : (st.items.length ? 'Belum ada yang ditandai.' : '');
+      st.items.forEach(function (it) {
+        var li = h('li'); li.appendChild(h('div', '', it.text.length > 160 ? it.text.slice(0, 160) + '…' : it.text));
+        var r = h('div', 'row'); r.style.marginTop = '6px'; r.appendChild(h('span', 'cs', 'Label kamus:')); r.appendChild(chipSent(it.sent));
+        ['Benar', 'Salah'].forEach(function (lb) { var bt = h('button', 'btn tg', lb); bt.type = 'button'; var on = it.ok === (lb === 'Benar'); if (on) { bt.style.background = 'var(--accent)'; bt.style.color = 'var(--accent-ink)'; } bt.setAttribute('aria-pressed', String(on)); bt.onclick = function () { it.ok = (lb === 'Benar'); paint(); }; r.appendChild(bt); });
+        li.appendChild(r); ul.appendChild(li);
+      });
+    }
+    go2.onclick = function () { var pool = recs.slice(), pick = []; while (pick.length < 10 && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); st.items = pick.map(function (r) { return { text: r.text, sent: r.sent, ok: null }; }); paint(); };
+    paint(); st.score = score; return { el: c, draw: function () {} };
+  }
+
+  /* ---------- catatan data ---------- */
+  function notesCard(b, info, cur) {
+    var c = h('section', 'card s7'); c.appendChild(h('div', 'ct', 'Catatan data'));
+    var dl = h('dl', 'meta'); c.appendChild(dl);
+    function add(k, v) { var d = h('div'); d.appendChild(h('dt', '', k)); d.appendChild(h('dd', '', v)); dl.appendChild(d); }
+    var all = info.recs, plats = {}; all.forEach(function (r) { plats[r.platform] = (plats[r.platform] || 0) + 1; });
+    var mn = Math.min.apply(null, all.map(function (r) { return r.ts; })), mx = Math.max.apply(null, all.map(function (r) { return r.ts; }));
+    var st = S.qa[b.id], sc = st && st.score ? st.score() : { n: 0, ok: 0 };
+    add('Sumber data', info.src === 'demo' ? 'Data contoh buatan (simulasi)' : 'File impor dari ekstensi Chrome');
+    add('Periode data', dLong(mn) + ' sampai ' + dLong(mx));
+    add('Jumlah posting', nf(all.length) + ' (' + Object.keys(plats).map(function (k) { return k + ' ' + nf(plats[k]); }).join(', ') + ')');
+    add('Cara pelabelan', 'Kamus kata bahasa Indonesia, otomatis');
+    add('Topik dan isu pantauan', 'Dicocokkan dengan daftar kata khusus ' + b.name + ' (nama brand dan produk tidak ikut dihitung). Satu komentar bisa masuk beberapa topik. Daftar kata perlu Anda tinjau.');
+    add('Ketepatan label', sc.n ? Math.round(sc.ok / sc.n * 100) + '% dari ' + sc.n + ' komentar yang Anda periksa' : 'Belum diuji. Pakai kartu "Uji ketepatan label".');
+    add('Yang belum bisa dibaca', 'Sindiran, bahasa daerah, dan kalimat tanpa kata penanda sentimen dihitung netral.');
+    return { el: c };
+  }
+
+  /* ---------- halaman brand ---------- */
+  function brandPage(ctx, b) {
+    var info = ctx.by[b.id], page = h('div');
+    if (info.src === 'none') {
+      var e = h('section', 'card'); e.appendChild(h('div', 'ct', 'Belum ada data untuk ' + b.name));
+      var ol = h('ol'); ['Ambil data 7 hari lewat skrip Apify (apify_brand_7hari.py), DRNO (python -m drno.brand_export --days 7), atau ekstensi Chrome.', 'Pastikan ' + b.name + ' ikut terkumpul.', 'Klik "Impor data" di atas.', 'Pilih file JSON atau CSV hasil ekspor.'].forEach(function (t) { ol.appendChild(h('li', '', t)); });
+      e.appendChild(ol); e.appendChild(h('div', 'cs', 'Atau klik "Pakai data contoh" untuk melihat bentuk tampilan lebih dulu.')); page.appendChild(e); return page;
+    }
+    var cur = sel(info.recs, ctx.start, ctx.end), prev = ctx.pStart != null ? sel(info.recs, ctx.pStart, ctx.pEnd) : [];
+    var sc = sum(cur), sp = prev.length ? sum(prev) : null, g = h('div', 'grid');
+    var map = { trend: trendCard(ctx, cur), plat: platCard(ctx, cur, prev), voc: vocCard(ctx, b.id, 's5'), cloud: cloudCard(b, cur), topic: topicCard(b, cur), top: topPostsCard(cur), qa: qaCard(b, info.recs), notes: notesCard(b, info, sc),
+      variant: variantCard(b, cur), watch: watchCard(b, cur, prev), moment: b.groups2 ? momentCard(b, cur) : null, duel: b.rival ? duelCard(ctx, b, cur) : null, hour: b.hours ? hourCard(b, cur) : null };
+    var cards = [heroCard(b, cur, prev)]; (b.layout || []).forEach(function (k) { if (map[k]) cards.push(map[k]); });
+    cards.forEach(function (x, i) { g.appendChild(x.el); if (x.draw) draws.push(x.draw); if (i === 0) kpiRow(sc, sp).forEach(function (t) { g.appendChild(t); }); });
+    page.appendChild(g); return page;
+  }
+
+  /* ---------- halaman ringkasan ---------- */
+  function homePage(ctx) {
+    var page = h('div'), grid = h('div', 'bgrid'), rows = [];
+    BRANDS.forEach(function (b) {
+      var info = ctx.by[b.id], cur = info.src === 'none' ? [] : sel(info.recs, ctx.start, ctx.end), s = sum(cur); rows.push({ b: b, s: s, src: info.src });
+      var bt = h('button', 'bc'); bt.type = 'button'; bt.onclick = function () { go(b.id); };
+      var nm = h('div', 'nm'), d = h('i', 'dot'); d.style.background = b.color; nm.appendChild(d); nm.appendChild(document.createTextNode(b.name)); bt.appendChild(nm); bt.appendChild(h('div', 'ct2', b.cat + ' · ' + (info.src === 'demo' ? 'data contoh' : info.src === 'import' ? 'data impor' : 'belum ada data')));
+      if (s.n) {
+        bt.appendChild(h('div', 'big', sg(s.net))); bt.appendChild(h('div', 'ct2', 'skor sentimen bersih'));
+        var seg = h('div', 'seg'); [[s.pos, 'var(--pos)'], [s.neu, 'var(--neu)'], [s.neg, 'var(--neg)']].forEach(function (p) { if (p[0]) { var i = h('i'); i.style.background = p[1]; i.style.flex = String(p[0]); seg.appendChild(i); } });
+        bt.appendChild(seg); bt.appendChild(h('div', 'ct2', nf(s.n) + ' posting · ' + Math.round(s.ppos) + '% positif · ' + Math.round(s.pneg) + '% negatif'));
+      } else bt.appendChild(h('div', 'empty', info.src === 'none' ? 'Klik untuk melihat cara mengisi data' : 'Tidak ada posting pada periode ini'));
+      grid.appendChild(bt);
+    });
+    var ttl = h('h2'); ttl.textContent = 'Pilih brand untuk membuka halaman analisis'; ttl.style.fontSize = '16px'; ttl.style.margin = '4px 0 10px'; page.appendChild(ttl); page.appendChild(grid);
+    var g2 = h('div', 'grid'); g2.style.marginTop = '14px';
+    var cmp = mkCard('s7', 'Perbandingan skor sentimen bersih', 'Kanan nol: lebih banyak positif. Kiri nol: lebih banyak negatif.');
+    function drawCmp() {
+      var box = cmp.chart; box.textContent = ''; var data = rows.filter(function (r) { return r.s.n; });
+      if (!data.length) { emptyIn(cmp); return; }
+      var W = Math.max(280, box.clientWidth || 500), rowH = 38, H = data.length * rowH + 20, lw = 100, mid = lw + (W - lw - 40) / 2, half = (W - lw - 40) / 2, mx = Math.max(20, Math.max.apply(null, data.map(function (r) { return Math.abs(r.s.net); })));
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Skor sentimen bersih per brand"><line x1="' + mid + '" x2="' + mid + '" y1="0" y2="' + H + '" stroke="var(--axis)"/>';
+      data.forEach(function (r, i) {
+        var y = i * rowH + 8, w = Math.abs(r.s.net) / mx * half, pos = r.s.net >= 0;
+        s += '<text x="0" y="' + (y + 15) + '" style="fill:var(--ink)">' + esc(r.b.name) + '</text><rect x="' + (pos ? mid : mid - w) + '" y="' + y + '" width="' + Math.max(w, 1) + '" height="20" rx="4" fill="' + (pos ? 'var(--pos)' : 'var(--neg)') + '"/>';
+        s += '<text x="' + (pos ? mid + w + 6 : mid - w - 6) + '" y="' + (y + 15) + '" text-anchor="' + (pos ? 'start' : 'end') + '" style="fill:var(--ink);font-weight:600">' + sg(r.s.net) + '</text>';
+        s += '<rect class="hit" data-i="' + i + '" x="0" y="' + (y - 4) + '" width="' + W + '" height="28" fill="transparent" tabindex="0" aria-label="' + esc(r.b.name) + ': skor ' + sg(r.s.net) + '"/>';
+      });
+      s += '</svg>'; var wrap = h('div'); wrap.innerHTML = s; box.appendChild(wrap);
+      wrap.querySelectorAll('.hit').forEach(function (el) { var r = data[+el.getAttribute('data-i')]; tipOn(el, function (p) { p.appendChild(h('b', '', r.b.name)); tipRow(p, 'var(--pos)', 'Positif', nf(r.s.pos)); tipRow(p, 'var(--neu)', 'Netral', nf(r.s.neu)); tipRow(p, 'var(--neg)', 'Negatif', nf(r.s.neg)); }); el.addEventListener('click', function () { go(r.b.id); }); });
+      cmp.setTable(['Brand', 'Posting', 'Positif', 'Negatif', 'Skor sentimen bersih'], data.map(function (r) { return [r.b.name, r.s.n, r.s.pos, r.s.neg, sg(r.s.net)]; }));
+    }
+    var voc = vocCard(ctx, null, 's5'); g2.appendChild(cmp.el); g2.appendChild(voc.el); draws.push(drawCmp); draws.push(voc.draw); page.appendChild(g2); return page;
+  }
+
+  /* ---------- kerangka halaman ---------- */
+  function render() {
+    hideTip(); draws = []; app.textContent = '';
+    var ctx = context();
+    if (S.platform !== 'all' && ctx.plats.indexOf(S.platform) < 0) S.platform = 'all';
+    var head = h('header'); head.appendChild(h('h1', '', 'Dashboard sentimen brand'));
+    head.appendChild(h('p', 'sub', ctx.empty ? 'Belum ada data. Impor file hasil Apify, DRNO, atau ekstensi, atau pakai data contoh.' : 'Periode ' + dLong(ctx.start) + ' sampai ' + dLong(ctx.end) + '. Pilih brand untuk membuka halaman analisisnya.'));
+    app.appendChild(head);
+    var nav = h('nav', 'tabs'); nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Pilih brand');
+    function tab(id, label, color) { var t = h('button', 'tab'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', String(S.route === id)); if (color) { var d = h('i', 'dot'); d.style.background = color; t.appendChild(d); } t.appendChild(document.createTextNode(label)); t.onclick = function () { go(id); }; nav.appendChild(t); }
+    tab('ringkasan', 'Ringkasan'); BRANDS.forEach(function (b) { tab(b.id, b.name, b.color); }); app.appendChild(nav);
+    var f = h('div', 'filters');
+    function selectEl(label, opts, val, cb) { var l = h('label'); l.appendChild(document.createTextNode(label)); var s = h('select'); opts.forEach(function (o) { var op = h('option', '', o[1]); op.value = o[0]; if (String(o[0]) === String(val)) op.selected = true; s.appendChild(op); }); s.onchange = function () { cb(s.value); }; l.appendChild(s); f.appendChild(l); }
+    selectEl('Periode', [[7, '7 hari terakhir'], [30, '30 hari terakhir'], [90, '90 hari terakhir'], [0, 'Semua data']], S.days, function (v) { S.days = +v; S.peakSel = 0; render(); });
+    selectEl('Platform', [['all', 'Semua platform']].concat(ctx.plats.map(function (p) { return [p, p]; })), S.platform, function (v) { S.platform = v; render(); });
+    f.appendChild(h('span', 'sp'));
+    var fi = h('input'); fi.type = 'file'; fi.accept = '.json,.csv'; fi.multiple = true; fi.id = 'fi'; fi.hidden = true; fi.onchange = function () { importFiles(fi.files); fi.value = ''; };
+    var b1 = h('button', 'btn', 'Impor data'); b1.type = 'button'; b1.onclick = function () { fi.click(); }; f.appendChild(b1); f.appendChild(fi);
+    var b2 = h('button', 'btn', S.demoOn ? 'Matikan data contoh' : 'Pakai data contoh'); b2.type = 'button'; b2.onclick = function () { S.demoOn = !S.demoOn; render(); }; f.appendChild(b2);
+    if (S.imported.length) { var b3 = h('button', 'btn', 'Hapus data impor'); b3.type = 'button'; b3.onclick = function () { S.imported = []; S.seen = {}; save(); render(); toast('Data impor dihapus dari halaman ini.'); }; f.appendChild(b3); }
+    app.appendChild(f);
+    var demoShown = S.route === 'ringkasan' ? BRANDS.some(function (b) { return ctx.by[b.id].src === 'demo'; }) : ctx.by[S.route] && ctx.by[S.route].src === 'demo';
+    if (demoShown) app.appendChild(h('div', 'banner', 'Ini data contoh buatan untuk memperlihatkan tampilan, bukan hasil pengumpulan sungguhan. Impor file dari Apify, DRNO, atau ekstensi Chrome untuk memakai data asli.'));
+    if (S.saveNote) app.appendChild(h('div', 'banner info', S.saveNote));
+    if (ctx.empty && !demoShown) app.appendChild(h('div', 'banner info', 'Belum ada data. Impor file JSON atau CSV hasil skrip Apify, DRNO, atau ekstensi, atau klik "Pakai data contoh".'));
+    var b = brandById(S.route);
+    app.appendChild(b ? brandPage(ctx, b) : homePage(ctx));
+    app.appendChild(h('p', 'cs', 'Label sentimen dibuat otomatis dengan kamus kata bahasa Indonesia. Hasilnya perlu diperiksa sebelum dipakai untuk kesimpulan.'));
+    requestAnimationFrame(function () { draws.forEach(function (d) { d(); }); });
+  }
+  function go(id) { S.route = id; S.peakSel = 0; if (location.hash.slice(1) !== id) location.hash = id; else render(); window.scrollTo(0, 0); }
+  window.addEventListener('hashchange', function () { var id = location.hash.slice(1); if (id === 'ringkasan' || brandById(id)) { S.route = id; render(); } });
+
+  /* ---------- impor dan simpan ---------- */
+  function save() {
+    S.saveNote = '';
+    try {
+      var out = S.imported.map(function (r) { return { brand: r.brand, platform: r.platform, text: r.text, date: new Date(r.ts).toISOString(), likes: r.likes, url: r.url }; }), js = JSON.stringify(out);
+      if (!out.length) { localStorage.removeItem(STORE_KEY); return; }
+      if (js.length > 4500000) { S.saveNote = 'Data impor terlalu besar untuk disimpan di browser. Data tetap tampil selama halaman ini terbuka; impor ulang bila halaman dimuat ulang.'; return; }
+      localStorage.setItem(STORE_KEY, js);
+    } catch (e) { S.saveNote = 'Browser tidak mengizinkan penyimpanan. Data tetap tampil selama halaman ini terbuka; impor ulang bila halaman dimuat ulang.'; }
+  }
+  function loadSaved() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (!raw) return; JSON.parse(raw).forEach(function (o) { addRaw(o); }); } catch (e) { /* abaikan */ }
+  }
+  function addRaw(raw) {
+    var rec = normalizeRecord(raw, false); if (!rec) return 0;
+    var key = (rec.url || rec.brand + '|' + rec.platform + '|' + rec.text.slice(0, 120)); if (S.seen[key]) return -1; S.seen[key] = 1; S.imported.push(rec); return 1;
+  }
+  function importFiles(files) {
+    var list = Array.prototype.slice.call(files), left = list.length, added = 0, skipped = 0, bad = [];
+    if (!left) return;
+    list.forEach(function (f) {
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var raws = /\.csv$/i.test(f.name) ? parseCSV(String(rd.result)) : (function () { var j = JSON.parse(String(rd.result)); return Array.isArray(j) ? j : (j.records || j.data || []); })();
+          raws.forEach(function (r) { var k = addRaw(r); if (k > 0) added++; else skipped++; });
+        } catch (e) { bad.push(f.name); }
+        if (--left === 0) { save(); render(); toast('Berhasil menambah ' + nf(added) + ' posting' + (skipped ? ', ' + nf(skipped) + ' dilewati (kosong, ganda, atau brand tidak dikenali)' : '') + (bad.length ? '. File tidak terbaca: ' + bad.join(', ') : '') + '.'); }
+      };
+      rd.onerror = function () { bad.push(f.name); if (--left === 0) { render(); toast('File tidak terbaca: ' + bad.join(', ')); } };
+      rd.readAsText(f);
+    });
+  }
+
+  /* ---------- mulai ---------- */
+  S.demo = genDemo(); S.demo.forEach(function (r) { (S.demoBy[r.brand] = S.demoBy[r.brand] || []).push(r); });
+  loadSaved(); if (S.imported.length) S.demoOn = true;
+  var first = location.hash.slice(1); if (first === 'ringkasan' || brandById(first)) S.route = first;
+  render();
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { draws.forEach(function (d) { d(); }); }, 150); });
+})();
+
+</script>
+</body>
+</html>
